@@ -13,7 +13,7 @@ Endereço do app: https://joicerlima16-bit.github.io/dupla-fit/
 
 ## Configuração (uma vez só)
 
-1. **Banco:** no Supabase, abra *SQL Editor*, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e toque em *Run*.
+1. **Banco:** no Supabase, abra *SQL Editor*, cole o conteúdo de [`supabase/migrations/20261127000000_inicial.sql`](supabase/migrations/20261127000000_inicial.sql) (os próximos passos do banco são aplicados pelo GitHub Actions) e toque em *Run*.
 2. **Links dos e-mails:** em *Authentication › URL Configuration*, coloque `https://joicerlima16-bit.github.io/dupla-fit/` em *Site URL* e também em *Redirect URLs*.
 3. **GitHub Pages:** em *Settings › Pages*, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
 4. **Fechar o cadastro:** depois que os dois criarem a conta, em *Authentication › Sign In / Providers*, desligue *Allow new users to sign up*.
@@ -22,7 +22,7 @@ Endereço do app: https://joicerlima16-bit.github.io/dupla-fit/
 
 - `index.html`: o app inteiro (telas, estilos e lógica).
 - `vendor/supabase-2.118.0.js`: biblioteca oficial do Supabase, guardada aqui para não depender de CDN.
-- `supabase/schema.sql`: tabelas, funções da dupla e regras de segurança.
+- `supabase/migrations/`: tabelas, funções da dupla, atalho, avisos e regras de segurança.
 - `manifest.webmanifest` e `icons/`: ícone e nome na Tela de Início.
 
 ## Atualização automática do Supabase
