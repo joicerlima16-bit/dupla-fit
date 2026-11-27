@@ -1,1 +1,26 @@
-# dupla-fit
+# Dupla Fit
+
+App web (PWA) da Joice e do Davi para registrar alimentação e treinos em dupla. Abre no iPhone pela Tela de Início, de graça.
+
+Endereço do app: https://joicerlima16-bit.github.io/dupla-fit/
+
+## Como funciona
+
+- **GitHub Pages** hospeda os arquivos do app (`index.html`).
+- **Supabase** cuida do login (senhas guardadas com hash, sessão, link de "esqueci a senha") e do banco de dados.
+- A segurança fica no banco (**Row Level Security**): sem login não se lê nada, cada pessoa só vê os próprios dados, e o par só vê o que foi compartilhado. Peso e questionário ficam numa tabela que só o dono enxerga. Não existe modo administrador no app; a administração é feita no painel do Supabase.
+- A chave que aparece no código é a *publishable* do Supabase, que é pública por natureza. A chave *secret/service_role* nunca entra no código.
+
+## Configuração (uma vez só)
+
+1. **Banco:** no Supabase, abra *SQL Editor*, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e toque em *Run*.
+2. **Links dos e-mails:** em *Authentication › URL Configuration*, coloque `https://joicerlima16-bit.github.io/dupla-fit/` em *Site URL* e também em *Redirect URLs*.
+3. **GitHub Pages:** em *Settings › Pages*, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
+4. **Fechar o cadastro:** depois que os dois criarem a conta, em *Authentication › Sign In / Providers*, desligue *Allow new users to sign up*.
+
+## Arquivos
+
+- `index.html`: o app inteiro (telas, estilos e lógica).
+- `vendor/supabase-2.118.0.js`: biblioteca oficial do Supabase, guardada aqui para não depender de CDN.
+- `supabase/schema.sql`: tabelas, funções da dupla e regras de segurança.
+- `manifest.webmanifest` e `icons/`: ícone e nome na Tela de Início.
