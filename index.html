@@ -570,10 +570,27 @@ $$("i[data-i]").forEach(el=>{el.outerHTML=I[el.dataset.i]});
 setTimeout(()=>{const n=document.getElementById("notifApp");if(n)n.innerHTML=logoSvg(true);$$("[data-logo]").forEach(e=>e.innerHTML=logoSvg(e.dataset.logo==="bg"))},0);
 
 /* ---------- capacidades reais (IA e ditado) ---------- */
-let sampleFn=null, dict=null;
+let sampleFn=null, dict=null, IA_SERV=null;
 const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use("sample").then(s=>{sampleFn=s});
-use("dictation").then(d=>{dict=d; if(!d) return;
+/* ditado pelo reconhecimento de fala do próprio iPhone (Safari), em português */
+function ditadoDoAparelho(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return null;
+  let rec=null,on=false,cbP=()=>{},cbF=()=>{},cbS=()=>{};
+  return {
+    onPartial:f=>{cbP=f},onFinal:f=>{cbF=f},onState:f=>{cbS=f},active:()=>on,
+    start(){return new Promise((res,rej)=>{
+      rec=new SR(); rec.lang="pt-BR"; rec.continuous=true; rec.interimResults=true;
+      rec.onstart=()=>{on=true;cbS({state:"listening"});res()};
+      rec.onresult=e=>{let parcial="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)cbF({text:" "+r[0].transcript.trim()});else parcial+=r[0].transcript}cbP({text:parcial})};
+      rec.onerror=e=>{const motivo=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(!on)rej({code:motivo});on=false;cbS({state:"idle",reason:motivo})};
+      rec.onend=()=>{on=false;cbP({text:""});cbS({state:"idle"})};
+      try{rec.start()}catch(err){rej({code:"erro"})}
+    })},
+    stop(){try{rec&&rec.stop()}catch(e){}on=false;return Promise.resolve()}
+  };
+}
+use("dictation").then(d=>{dict=d||ditadoDoAparelho(); d=dict; if(!d) return;
   d.onPartial(({text})=>{const el=document.getElementById("live"); if(el) el.textContent=text});
   d.onFinal(({text})=>{const ta=document.getElementById("speech"); if(ta){ta.value=(ta.value?ta.value+text:text.trimStart())}});
   d.onState(({state,reason})=>{const b=document.getElementById("micBtn"),w=document.getElementById("wave"),m=document.getElementById("micTxt");
@@ -811,7 +828,7 @@ function render(){
   $("#days").innerHTML=DAYS.map((d,i)=>`<div class="${i===TODAY?'on':''}">${d}<b>${SEMANA[i].getDate()}</b></div>`).join("");
   {const h=new Date().getHours();$("#saud").textContent=h<5?"Boa noite,":h<12?"Bom dia,":h<18?"Boa tarde,":"Boa noite,";}
   $("#hojeTxt").textContent=AGORA.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"}).replace(/^./,c=>c.toUpperCase());
-  $("#iaPill").textContent=sampleFn?"IA ativa":"Tabela TACO";
+  $("#iaPill").textContent=sampleFn||IA_SERV?"IA + TACO":"Tabela TACO";
   const pj=Math.min(1,eat/C.meta)*0.4+(st.done?0.35:0)+Math.min(1,st.stepsJ/10000)*0.25, pl=Math.min(1,par.kcal/2000)*0.4+(par.treinou?0.35:0)+Math.min(1,par.passos/10000)*0.25;
   $("#ringSvg").innerHTML=arc(75,60,pj,"#FF5E7E",13)+arc(75,41,pl,"#C6F432",13)+
     `<text x="75" y="72" text-anchor="middle" font-family="Unbounded" font-weight="700" font-size="20" fill="#F4F4F6">${Math.round((pj+pl)/2*100)}%</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#9A9AA6">do dia</text>`;
@@ -920,6 +937,18 @@ async function analyze(d,{kind,file,text,imgUrl}){
       if(c==="not_granted"||c==="images_unavailable"||c==="sampling_disabled"){local=true}
       else{box.innerHTML=`<div class="err">${errMsg}</div><button class="btn ghost" id="retry">Tentar de novo</button>`;box.querySelector("#retry").onclick=()=>analyze(d,{kind,file,text,imgUrl});d.querySelector("#scan")&&d.querySelector("#scan").classList.add("done");return}
     }
+  } else if(USER&&IA_SERV!==false){
+    try{
+      const img=file?await miniatura(file,1024,.8):null;
+      const {data:res,error}=await sb.functions.invoke("analisar",{body:{prompt:prompt(kind,text),imagem:img?img.split(",")[1]:null}});
+      if(!error&&res&&res.resultado){data=res.resultado;IA_SERV=true}
+      else{
+        let cod=res&&res.erro; try{if(error&&error.context&&error.context.json)cod=(await error.context.json()).erro}catch(e){}
+        if(cod==="sem_chave") IA_SERV=false;
+        if(cod==="limite") toast("A IA está no limite agora. Calculando pela Tabela TACO.");
+        local=true;
+      }
+    }catch(e){local=true}
   } else local=true;
   if(local&&!text){
     const sc0=d.querySelector("#scan"); if(sc0) sc0.classList.add("done");
@@ -1474,6 +1503,7 @@ async function entrar(user,aviso,comSenha){
   if(q&&q.P){Object.assign(P,q.P);if(q.split)st.split=q.split;if(Array.isArray(q.plan)&&q.plan.length===7)st.plan=q.plan;if(Array.isArray(q.excl))st.excl=new Set(q.excl);if(q.swap&&typeof q.swap==="object")st.swap=q.swap;temQ=true}
   render(); pintarConta();
   await carregarRegistros();
+  fetch(FUNC+"analisar",{headers:{apikey:SUPA_KEY}}).then(r=>r.json()).then(j=>{IA_SERV=!!j.ia;render()}).catch(()=>{IA_SERV=false});
   planoSalvo=JSON.stringify({P,split:st.split,plan:st.split==="custom"?st.plan:null,excl:[...st.excl],swap:st.swap}); window.__planoPronto=true;
   const depois=()=>{
     $$(".auth").forEach(x=>x.remove());
@@ -1525,12 +1555,109 @@ async function pairFlow(next){
   a.querySelector("#pSkip").onclick=()=>{store.set("duplafit-dupla-depois-"+USER.id,"1");next?next():a.remove()};
 }
 
+/* ---------- notificações (Web Push) e preferências ---------- */
+const FUNC=SUPA_URL+"/functions/v1/";
+const noApp=()=>window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+let PREF=null;
+async function carregarPref(){
+  const {data}=await sb.from("preferencias").select("agua_ligado,agua_intervalo,avisar_par").eq("dono",USER.id).maybeSingle();
+  PREF=data||{agua_ligado:false,agua_intervalo:90,avisar_par:true,novo:true}; return PREF;
+}
+async function salvarPref(mud){
+  Object.assign(PREF,mud);
+  const q=PREF.novo?sb.from("preferencias").insert({agua_ligado:PREF.agua_ligado,agua_intervalo:PREF.agua_intervalo,avisar_par:PREF.avisar_par})
+                   :sb.from("preferencias").update(mud).eq("dono",USER.id);
+  const {error}=await q; if(error){toast("Não salvou. Confira a internet.");return false} delete PREF.novo; return true;
+}
+async function assinaturaAtual(){try{if(!("serviceWorker" in navigator))return null;const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function ligarNotificacoes(){
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
+    toast(/iPhone|iPad/.test(navigator.userAgent)&&!noApp()?"Abra o Dupla Fit pelo ícone da Tela de Início para ligar":"Este aparelho não aceita notificações");return false}
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){toast("Sem permissão. Libere em Ajustes › Notificações › Dupla Fit.");return false}
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const {chave}=await (await fetch(FUNC+"avisos?chave",{headers:{apikey:SUPA_KEY}})).json();
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(chave)});
+    const j=sub.toJSON();
+    await sb.from("push_assinaturas").delete().eq("endpoint",j.endpoint);
+    const {error}=await sb.from("push_assinaturas").insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
+    if(error) throw error;
+    toast("Notificações ligadas neste iPhone"); return true;
+  }catch(e){toast("Não deu para ligar as notificações agora. Tente de novo.");return false}
+}
+async function desligarNotificacoes(){
+  const sub=await assinaturaAtual(); if(!sub) return;
+  await sb.from("push_assinaturas").delete().eq("endpoint",sub.endpoint); try{await sub.unsubscribe()}catch(e){}
+  toast("Notificações desligadas neste iPhone");
+}
+async function avisosUI(box){
+  const sw=(id,v)=>{const b=box.querySelector(id);if(b)b.setAttribute("aria-checked",!!v)};
+  const pinta=()=>{sw("#cxAgua",PREF.agua_ligado);sw("#cxAvPar",PREF.avisar_par);box.querySelector("#cxAguaOpts").hidden=!PREF.agua_ligado;
+    box.querySelectorAll("#cxAguaSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ag===PREF.agua_intervalo))};
+  box.querySelector("#cxNotif").onclick=async e=>{const b=e.currentTarget;
+    if(b.getAttribute("aria-checked")==="true"){await desligarNotificacoes();sw("#cxNotif",false)}
+    else sw("#cxNotif",await ligarNotificacoes())};
+  box.querySelector("#cxAgua").onclick=async()=>{
+    const novo=!PREF.agua_ligado;
+    if(novo&&!(await assinaturaAtual())){const ok=await ligarNotificacoes();sw("#cxNotif",ok);if(!ok)return}
+    if(await salvarPref({agua_ligado:novo})){pinta();toast(novo?"Lembretes de água ligados":"Lembretes de água desligados")}};
+  box.querySelectorAll("#cxAguaSeg button").forEach(b=>b.onclick=async()=>{if(await salvarPref({agua_intervalo:+b.dataset.ag}))pinta()});
+  box.querySelector("#cxAvPar").onclick=async()=>{if(await salvarPref({avisar_par:!PREF.avisar_par}))pinta()};
+  box.querySelector("#cxAtalho").onclick=()=>atalhoFlow();
+  sw("#cxNotif",!!(await assinaturaAtual()));
+  if(!PREF) await carregarPref(); pinta();
+}
+
+/* ---------- atalho do app Saúde ---------- */
+async function atalhoFlow(){
+  const {data:t}=await sb.from("tokens_atalho").select("criado_em,usado_em").eq("dono",USER.id).maybeSingle();
+  const ult=t&&t.usado_em?new Date(t.usado_em).toLocaleString("pt-BR",{weekday:"long",hour:"2-digit",minute:"2-digit"}):null;
+  const copia=(rot,val,id)=>`<div class="glass card" style="padding:10px 12px;margin:6px 0"><div class="small muted">${rot}</div><div style="display:flex;gap:8px;align-items:center"><code id="${id}" style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:.74rem">${esc(val)}</code><button class="pill him" data-copiar="${id}">copiar</button></div></div>`;
+  const d=sheet(`<h4>Atalho do app Saúde</h4>
+    <div class="small muted">O app Atalhos do iPhone lê seus passos, as calorias em movimento e a distância no app Saúde e manda para o Dupla Fit sozinho, todo dia. Você monta uma vez, e o Davi monta no iPhone dele.</div>
+    <div class="glass card small" style="margin-top:10px">${t?(ult?`Último envio: <b>${esc(ult)}</b>.`:"Código criado, mas o atalho ainda não enviou nada."):"Você ainda não criou seu código."}</div>
+    <div id="atCod"></div>
+    <button class="btn" id="atGerar">${t?"Criar código novo":"Criar meu código"}</button>
+    <div class="small muted" style="margin-top:6px">${t?"Criar um código novo desliga o antigo. Aí é só trocar o código no atalho.":"O código é só seu. Não mande para ninguém."}</div>
+    <button class="btn ghost" data-close>Fechar</button>`);
+  const ligaCopiar=()=>d.querySelectorAll("[data-copiar]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(d.querySelector("#"+b.dataset.copiar).textContent);b.textContent="copiado"}catch(e){toast("Toque e segure o texto para copiar")}});
+  d.querySelector("#atGerar").onclick=()=>ocupado(d.querySelector("#atGerar"),async()=>{
+    const {data:tok,error}=await sb.rpc("gerar_token_atalho"); if(error) return toast(erroPt(error));
+    d.querySelector("#atGerar").hidden=true;
+    d.querySelector("#atCod").innerHTML=`<div class="ok" style="margin-top:10px">Código criado. Ele aparece só agora: siga os passos com esta tela aberta.</div>
+      <div class="steps" style="margin-top:10px">
+        <div><span>No app <b>Atalhos</b>, toque em <b>+</b> e dê o nome <b>Dupla Fit Saúde</b>.</span></div>
+        <div><span>Adicione <b>Buscar Amostras de Saúde</b>. Tipo: <b>Passos</b>. Filtro: <b>Data de Início é hoje</b>.<small>Depois adicione <b>Calcular Estatísticas</b> › <b>Soma</b>.</small></span></div>
+        <div><span>Repita o passo 2 para <b>Energia Ativa</b> e para <b>Distância de Caminhada + Corrida</b>.<small>No fim, você terá três "Estatísticas".</small></span></div>
+        <div><span>Adicione <b>Obter Conteúdo do URL</b> com este endereço:</span></div>
+      </div>
+      ${copia("Endereço (URL)",SUPA_URL+"/rest/v1/rpc/atalho_saude","atUrl")}
+      <div class="steps"><div><span>Toque em <b>Mostrar Mais</b>. Método: <b>POST</b>. Em <b>Cabeçalhos</b>, adicione <b>apikey</b> com o valor abaixo:</span></div></div>
+      ${copia("Valor do cabeçalho apikey",SUPA_KEY,"atKey")}
+      <div class="steps"><div><span>Em <b>Corpo da Solicitação</b>, escolha <b>JSON</b> e adicione 4 campos:<small><b>token</b> (Texto): o código abaixo · <b>passos</b> (Número): 1ª Estatística · <b>ativo</b> (Número): 2ª · <b>distancia</b> (Número): 3ª</small></span></div></div>
+      ${copia("Seu código (token)",tok,"atTok")}
+      <div class="steps">
+        <div><span>Toque em ▶ para testar e permita o acesso ao Saúde. Deve aparecer <b>"ok"</b>.</span></div>
+        <div><span>Em <b>Automação</b> › <b>+</b> › <b>Hora do Dia</b>: 22:00, <b>Diariamente</b>, <b>Executar Imediatamente</b>. Escolha o atalho <b>Dupla Fit Saúde</b>.<small>Se quiser ver os números ao longo do dia, crie mais automações, por exemplo às 13h e às 18h.</small></span></div>
+      </div>`;
+    ligaCopiar();
+  });
+}
+
 function pintarConta(){
   const box=$("#contaBox"), ac=$("#contaAcoes"); if(!box||!EU) return;
   box.innerHTML=`<div class="kv"><span>E-mail</span><b>${esc(USER.email||"")}</b></div>
     <div class="kv"><span>Em dupla com</span><b>${PAR?esc(PAR.nome):"ninguém ainda"}</b></div>
     <div class="kv" id="cxFaceRow" hidden><span>Abrir com Face ID</span><button class="switch" id="cxFace" role="switch" aria-checked="${faceIdLigado()}" aria-label="Abrir com Face ID"></button></div>
-    <div class="kv"><span>App Saúde e Strava</span><b class="muted">em breve</b></div>`;
+    <div class="kv"><span>Notificações neste iPhone</span><button class="switch" id="cxNotif" role="switch" aria-checked="false" aria-label="Notificações"></button></div>
+    <div class="kv"><span>Lembrete de água</span><button class="switch" id="cxAgua" role="switch" aria-checked="false" aria-label="Lembrete de água"></button></div>
+    <div id="cxAguaOpts" hidden style="padding:4px 0 10px"><div class="seg" id="cxAguaSeg"><button data-ag="60">1 h</button><button data-ag="90">1h30</button><button data-ag="120">2 h</button></div><div class="small muted" style="margin-top:6px">Das 8h às 22h, até você marcar os 8 copos.</div></div>
+    <div class="kv"><span>Avisar quando ${PAR?esc(PAR.nome):"seu par"} treinar</span><button class="switch" id="cxAvPar" role="switch" aria-checked="true" aria-label="Avisar quando o par treinar"></button></div>
+    <div class="kv"><span>Atalho do app Saúde</span><button class="linkbtn" id="cxAtalho">configurar</button></div>`;
+  avisosUI(box);
   faceIdDisponivel().then(ok=>{const r=box.querySelector("#cxFaceRow");if(r)r.hidden=!ok});
   box.querySelector("#cxFace").onclick=async()=>{
     if(faceIdLigado()){store.set(FACE_K(),"");pintarConta();toast("Face ID desligado")}

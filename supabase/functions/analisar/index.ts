@@ -1,0 +1,59 @@
+// Dupla Fit · função "analisar": manda a foto ou o texto da refeição para a IA (Google Gemini)
+// e devolve os alimentos em JSON. A chave da IA fica só aqui no servidor (segredo GEMINI_API_KEY).
+// Só funciona para quem está logado no app.
+import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+
+const SUPA_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const MODELOS = [Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash", "gemini-flash-latest"];
+const db = createClient(SUPA_URL, SERVICE_KEY, { auth: { persistSession: false } });
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+// limite simples por pessoa, para a cota grátis não acabar por engano
+const usos = new Map<string, number[]>();
+function dentroDoLimite(id: string) {
+  const agora = Date.now(), lista = (usos.get(id) ?? []).filter((t) => agora - t < 60 * 60e3);
+  if (lista.length >= 40) return false;
+  lista.push(agora); usos.set(id, lista); return true;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (req.method === "GET") return json({ ia: !!GEMINI_KEY });
+  if (req.method !== "POST") return json({ erro: "método" }, 405);
+
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: quem } = await db.auth.getUser(token);
+  if (!quem?.user) return json({ erro: "login" }, 401);
+  if (!GEMINI_KEY) return json({ erro: "sem_chave" }, 503);
+  if (!dentroDoLimite(quem.user.id)) return json({ erro: "limite" }, 429);
+
+  const corpo = await req.json().catch(() => null);
+  const prompt = typeof corpo?.prompt === "string" ? corpo.prompt.slice(0, 80000) : "";
+  const imagem = typeof corpo?.imagem === "string" && /^[A-Za-z0-9+/=]+$/.test(corpo.imagem) && corpo.imagem.length < 6_000_000 ? corpo.imagem : null;
+  if (!prompt) return json({ erro: "vazio" }, 400);
+
+  const parts: unknown[] = [{ text: prompt }];
+  if (imagem) parts.push({ inline_data: { mime_type: "image/jpeg", data: imagem } });
+  const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
+
+  for (const modelo of MODELOS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body,
+    });
+    if (r.status === 404) continue; // modelo não existe mais: tenta o próximo
+    if (r.status === 429) return json({ erro: "limite" }, 429);
+    if (!r.ok) { console.error("gemini", r.status, await r.text()); return json({ erro: "ia" }, 502); }
+    const out = await r.json();
+    const texto = out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+    try {
+      const limpo = texto.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
+      return json({ resultado: JSON.parse(limpo) });
+    } catch {
+      return json({ erro: "formato" }, 502);
+    }
+  }
+  return json({ erro: "modelo" }, 502);
+});

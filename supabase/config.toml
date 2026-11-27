@@ -1,0 +1,9 @@
+project_id = "dupla-fit"
+
+[functions.avisos]
+# chamada pelo banco (com segredo próprio) e pelo app para pegar a chave pública
+verify_jwt = false
+
+[functions.analisar]
+# confere o login dentro da própria função
+verify_jwt = false

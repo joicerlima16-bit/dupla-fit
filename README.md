@@ -24,3 +24,16 @@ Endereço do app: https://joicerlima16-bit.github.io/dupla-fit/
 - `vendor/supabase-2.118.0.js`: biblioteca oficial do Supabase, guardada aqui para não depender de CDN.
 - `supabase/schema.sql`: tabelas, funções da dupla e regras de segurança.
 - `manifest.webmanifest` e `icons/`: ícone e nome na Tela de Início.
+
+## Atualização automática do Supabase
+
+A pasta `supabase/` tem o banco (`migrations/`) e as funções do servidor (`functions/`):
+
+- `avisos`: envia as notificações (lembrete de água e aviso quando o par treina). O banco chama essa função a cada 15 minutos e a cada treino novo.
+- `analisar`: manda a foto ou o texto da refeição para o Google Gemini. A chave fica só no servidor.
+
+O GitHub Actions (`.github/workflows/supabase.yml`) aplica tudo sozinho a cada mudança. Para isso, ele precisa destes segredos em *Settings › Secrets and variables › Actions*:
+
+- `SUPABASE_ACCESS_TOKEN`: criado em supabase.com › Account › Access Tokens.
+- `SUPABASE_DB_PASSWORD`: a senha do banco criada junto com o projeto (dá para trocar em Project Settings › Database).
+- `GEMINI_API_KEY` (opcional): chave grátis do Google AI Studio, para a análise de fotos.
