@@ -31,7 +31,12 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
-button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--him);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--him);outline-offset:2px}
+/* campos: só a caixa do campo acende ao tocar, sem moldura em volta do rótulo */
+.field input,.field select,.field textarea{transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--him)}
+input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .wrap{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:52px;align-items:start}
 .intro .tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--him)}
 .intro h1{font-family:var(--display);font-size:2.2rem;line-height:1.1;margin:8px 0 14px;text-wrap:balance}
