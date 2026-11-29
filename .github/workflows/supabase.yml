@@ -44,10 +44,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -n "$GEMINI_API_KEY" ]; then
-            supabase secrets set --project-ref "$PROJECT_REF" GEMINI_API_KEY="$GEMINI_API_KEY"
+            supabase secrets set --remote="$PROJECT_REF" --yes GEMINI_API_KEY="$GEMINI_API_KEY"
           else
             echo "Sem GEMINI_API_KEY ainda: a análise de foto fica desligada."
           fi
 
       - name: Funções
-        run: supabase functions deploy --project-ref "$PROJECT_REF" --use-api
+        run: supabase functions deploy --remote="$PROJECT_REF" --use-api --yes
