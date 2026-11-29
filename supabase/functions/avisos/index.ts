@@ -7,13 +7,19 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import webpush from "npm:web-push@3.6.7";
 
 const SUPA_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+function chaveServidor(): string {
+  const legado = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legado) return legado;
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); return k.default ?? Object.values(k)[0] as string; } catch { return ""; }
+}
+const SERVICE_KEY = chaveServidor();
 const db = createClient(SUPA_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 async function config(chave: string): Promise<string | null> {
-  const { data } = await db.from("config_privada").select("valor").eq("chave", chave).maybeSingle();
+  const { data, error } = await db.from("config_privada").select("valor").eq("chave", chave).maybeSingle();
+  if (error) throw new Error("config: " + error.message);
   return data?.valor ?? null;
 }
 
@@ -22,7 +28,8 @@ async function chavesVapid() {
   let pub = await config("vapid_publica"), priv = await config("vapid_privada");
   if (!pub || !priv) {
     const k = webpush.generateVAPIDKeys();
-    await db.from("config_privada").upsert([{ chave: "vapid_publica", valor: k.publicKey }, { chave: "vapid_privada", valor: k.privateKey }], { onConflict: "chave", ignoreDuplicates: true });
+    const { error } = await db.from("config_privada").upsert([{ chave: "vapid_publica", valor: k.publicKey }, { chave: "vapid_privada", valor: k.privateKey }], { onConflict: "chave", ignoreDuplicates: true });
+    if (error) throw new Error("guardar chave: " + error.message);
     pub = await config("vapid_publica"); priv = await config("vapid_privada");
   }
   if (!vapidPronto) { webpush.setVapidDetails("https://joicerlima16-bit.github.io/dupla-fit/", pub!, priv!); vapidPronto = true; }
@@ -88,7 +95,10 @@ async function lembretesAgua() {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const u = new URL(req.url);
-  if (req.method === "GET" && u.searchParams.has("chave")) return json({ chave: await chavesVapid() });
+  if (req.method === "GET" && u.searchParams.has("chave")) {
+    try { return json({ chave: await chavesVapid() }); }
+    catch (e) { console.error("chave falhou", String(e)); return json({ erro: String(e), temChave: !!SERVICE_KEY }, 500); }
+  }
   if (req.method !== "POST") return json({ erro: "método" }, 405);
   const segredo = await config("segredo_avisos");
   if (!segredo || req.headers.get("x-segredo") !== segredo) return json({ erro: "proibido" }, 403);
