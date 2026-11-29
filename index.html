@@ -365,9 +365,10 @@ input[type=range]{width:100%;accent-color:var(--him)}
 
 /* ---------- App em tela cheia no iPhone ---------- */
 html,body{height:100%;background:#08080A}
+html{min-height:calc(100% + env(safe-area-inset-top,0px))}
 body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .wrap{display:block;max-width:none}
-.phone{position:fixed;top:0;bottom:0;left:0;right:0;width:auto;height:auto;max-width:520px;margin:0 auto;border:0;border-radius:0;box-shadow:none}
+.phone{position:fixed;top:0;bottom:auto;left:0;right:0;width:auto;height:100vh;height:max(100vh,calc(100% + env(safe-area-inset-top,0px)));max-width:520px;margin:0 auto;border:0;border-radius:0;box-shadow:none}
 .island,.status{display:none!important}
 .screen{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .nav{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
@@ -554,7 +555,7 @@ const phone=$("#phone");
 const fmt=n=>Math.round(n).toLocaleString("pt-BR");
 const fmt1=n=>(Math.round(n*10)/10).toLocaleString("pt-BR");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2200)}
+let tt;function toast(t,ms){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),ms||2200)}
 
 /* ---------- ícones ---------- */
 const P_={camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -1576,17 +1577,23 @@ async function ligarNotificacoes(){
     toast(/iPhone|iPad/.test(navigator.userAgent)&&!noApp()?"Abra o Dupla Fit pelo ícone da Tela de Início para ligar":"Este aparelho não aceita notificações");return false}
   const perm=await Notification.requestPermission();
   if(perm!=="granted"){toast("Sem permissão. Libere em Ajustes › Notificações › Dupla Fit.");return false}
+  let etapa="sw";
   try{
-    const reg=await navigator.serviceWorker.ready;
-    const {chave}=await (await fetch(FUNC+"avisos?chave",{headers:{apikey:SUPA_KEY}})).json();
+    const reg=await Promise.race([navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready),new Promise((_,r)=>setTimeout(()=>r(new Error("sw demorou")),10000))]);
+    etapa="chave";
+    const resp=await fetch(FUNC+"avisos?chave",{headers:{apikey:SUPA_KEY}});
+    const {chave}=await resp.json().catch(()=>({}));
+    if(!resp.ok||!chave) throw new Error("chave "+resp.status);
+    etapa="assinar";
     let sub=await reg.pushManager.getSubscription();
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(chave)});
+    etapa="salvar";
     const j=sub.toJSON();
     await sb.from("push_assinaturas").delete().eq("endpoint",j.endpoint);
     const {error}=await sb.from("push_assinaturas").insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
-    if(error) throw error;
+    if(error) throw new Error(error.message);
     toast("Notificações ligadas neste iPhone"); return true;
-  }catch(e){toast("Não deu para ligar as notificações agora. Tente de novo.");return false}
+  }catch(e){toast("Não deu para ligar ("+etapa+": "+(e&&e.message||e)+"). Me mande um print disso.",8000);return false}
 }
 async function desligarNotificacoes(){
   const sub=await assinaturaAtual(); if(!sub) return;

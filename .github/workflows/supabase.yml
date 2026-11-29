@@ -51,3 +51,13 @@ jobs:
 
       - name: Funções
         run: supabase functions deploy --remote="$PROJECT_REF" --use-api --yes
+
+      - name: Testar funções
+        env:
+          SUPA_KEY: sb_publishable_Pw6vnMyi6sQl3B_3xCzlEw_Qr25Mp03
+        run: |
+          sleep 5
+          echo "--- avisos?chave"
+          curl -sS -i "https://$PROJECT_REF.supabase.co/functions/v1/avisos?chave" -H "apikey: $SUPA_KEY" | head -c 1500; echo
+          echo "--- analisar (sem login, deve recusar)"
+          curl -sS -i -X POST "https://$PROJECT_REF.supabase.co/functions/v1/analisar" -H "apikey: $SUPA_KEY" -H "content-type: application/json" -d '{"prompt":"teste"}' | head -c 800; echo
