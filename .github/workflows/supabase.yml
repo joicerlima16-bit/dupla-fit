@@ -61,3 +61,16 @@ jobs:
           curl -sS -i "https://$PROJECT_REF.supabase.co/functions/v1/avisos?chave" -H "apikey: $SUPA_KEY" | head -c 1500; echo
           echo "--- analisar (sem login, deve recusar)"
           curl -sS -i -X POST "https://$PROJECT_REF.supabase.co/functions/v1/analisar" -H "apikey: $SUPA_KEY" -H "content-type: application/json" -d '{"prompt":"teste"}' | head -c 800; echo
+          echo "--- analisar GET (ia ligada?)"
+          curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/analisar" -H "apikey: $SUPA_KEY"; echo
+
+      - name: Testar Gemini direto
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          for m in gemini-2.5-flash gemini-flash-latest; do
+            echo "--- $m"
+            curl -sS -w "\nHTTP %{http_code}\n" "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent" \
+              -H "x-goog-api-key: $GEMINI_API_KEY" -H "content-type: application/json" \
+              -d '{"contents":[{"parts":[{"text":"Responda só {\"ok\":true}"}]}],"generationConfig":{"responseMimeType":"application/json"}}' | head -c 700; echo
+          done

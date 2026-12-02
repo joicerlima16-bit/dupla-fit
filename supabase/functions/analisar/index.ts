@@ -4,7 +4,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 const SUPA_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+function chaveServidor(): string {
+  const legado = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legado) return legado;
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); return k.default ?? Object.values(k)[0] as string; } catch { return Deno.env.get("SUPABASE_ANON_KEY") ?? ""; }
+}
+const SERVICE_KEY = chaveServidor();
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const MODELOS = [Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash", "gemini-flash-latest"];
 const db = createClient(SUPA_URL, SERVICE_KEY, { auth: { persistSession: false } });
@@ -25,8 +30,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erro: "método" }, 405);
 
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: quem } = await db.auth.getUser(token);
-  if (!quem?.user) return json({ erro: "login" }, 401);
+  const { data: quem, error: erroLogin } = await db.auth.getUser(token);
+  if (!quem?.user) return json({ erro: "login" + (erroLogin ? ": " + erroLogin.message : "") }, 401);
   if (!GEMINI_KEY) return json({ erro: "sem_chave" }, 503);
   if (!dentroDoLimite(quem.user.id)) return json({ erro: "limite" }, 429);
 
@@ -45,7 +50,7 @@ Deno.serve(async (req) => {
     });
     if (r.status === 404) continue; // modelo não existe mais: tenta o próximo
     if (r.status === 429) return json({ erro: "limite" }, 429);
-    if (!r.ok) { console.error("gemini", r.status, await r.text()); return json({ erro: "ia" }, 502); }
+    if (!r.ok) { const t = await r.text(); console.error("gemini", r.status, t); return json({ erro: "ia " + r.status + ": " + t.slice(0, 160) }, 502); }
     const out = await r.json();
     const texto = out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
     try {

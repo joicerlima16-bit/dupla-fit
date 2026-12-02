@@ -924,7 +924,7 @@ Se não houver comida ${kind==="foto"?"na foto":"na descrição"}, devolva "iten
 async function analyze(d,{kind,file,text,imgUrl}){
   const box=d.querySelector("#aiRes");
   box.innerHTML=`<div class="think"><i></i>A IA está ${kind==="foto"?"olhando a foto":"lendo o que você contou"}… pode levar alguns segundos.</div>`;
-  let data=null, demo=false, local=false, errMsg="";
+  let data=null, demo=false, local=false, errMsg="", iaErro="";
   if(sampleFn){
     try{
       const opts={modelTier:"default"};
@@ -947,13 +947,13 @@ async function analyze(d,{kind,file,text,imgUrl}){
         let cod=res&&res.erro; try{if(error&&error.context&&error.context.json)cod=(await error.context.json()).erro}catch(e){}
         if(cod==="sem_chave") IA_SERV=false;
         if(cod==="limite") toast("A IA está no limite agora. Calculando pela Tabela TACO.");
-        local=true;
+        iaErro=cod||(error&&error.message)||"sem resposta"; local=true;
       }
-    }catch(e){local=true}
+    }catch(e){iaErro=String(e&&e.message||e);local=true}
   } else local=true;
   if(local&&!text){
     const sc0=d.querySelector("#scan"); if(sc0) sc0.classList.add("done");
-    box.innerHTML=`<div class="small muted" style="margin:8px 0">Escreva o que tem no prato, com as quantidades. Os números vêm da Tabela TACO.</div>
+    box.innerHTML=(file&&iaErro?`<div class="err" style="margin-top:8px">A IA não conseguiu ler a foto agora (${esc(iaErro)}). Me mande um print disso.</div>`:"")+`<div class="small muted" style="margin:8px 0">Escreva o que tem no prato, com as quantidades. Os números vêm da Tabela TACO.</div>
       <label class="field">O que você comeu<textarea id="semIa" placeholder="Ex.: arroz 4 colheres, feijão 1 concha, frango grelhado 120 g, salada de alface"></textarea></label>
       <button class="btn" id="semIaGo">Calcular calorias</button><button class="btn ghost" data-close>Cancelar</button>`;
     box.querySelector("#semIaGo").onclick=()=>{const t=box.querySelector("#semIa").value.trim();if(!t){toast("Escreva o que você comeu");return}analyze(d,{kind,file,text:t,imgUrl})};
@@ -1128,7 +1128,7 @@ function editMeal(idx){
   const d=sheet(`<h4>Editar refeição</h4><div class="small muted" style="margin-bottom:12px">Corrija nomes e calorias, remova ou adicione alimentos.</div>
     <label class="field">Refeição<select id="emName">${["Café da manhã","Almoço","Lanche","Jantar"].map(x=>`<option ${m.n.startsWith(x)?'selected':''}>${x}</option>`).join("")}</select></label>
     <div class="ehead"><span>Alimento</span><span>gramas</span><span style="text-align:right">kcal</span><span></span></div><div id="eRows"></div>
-    <div class="small muted" style="margin-top:4px">Nos itens <span class="src taco">TACO</span> as calorias se recalculam pelo peso.</div>
+    <div class="small muted" style="margin-top:4px">Ao adicionar, escreva o alimento (ex.: "arroz 4 colheres" ou "banana") que as calorias vêm da Tabela TACO. Nos itens <span class="src taco">TACO</span> elas se recalculam pelo peso.</div>
     <button class="linkbtn" id="eAdd">+ adicionar alimento</button>
     <div class="row between" style="margin-top:8px"><b>Total</b><span class="pill him" id="eTot"></span></div>
     <button class="btn" id="eSave">Salvar alterações</button><button class="btn danger" id="eDel">Apagar refeição</button><button class="btn ghost" data-close>Cancelar</button>`);
@@ -1144,6 +1144,11 @@ function editMeal(idx){
         else{const r=it.g?nv/it.g:0; if(it.g){["kcal","proteina","carbo","gordura"].forEach(x=>it[x]=(+it[x]||0)*r);const ki=d.querySelector(`input[data-k="${inp.dataset.k}"][data-f="kcal"]`);if(ki)ki.value=Math.round(it.kcal)} it.g=nv} }
       if(f==="kcal"){const ov=+it.kcal||0,r=ov?nv/ov:0;["proteina","carbo","gordura"].forEach(x=>it[x]=(+it[x]||0)*r);it.kcal=nv}
       tot()});
+    d.querySelectorAll('#eRows input[data-f="nome"]').forEach(inp=>inp.onchange=()=>{const it=items[+inp.dataset.k],txt=inp.value.trim();if(!txt)return;
+      const r=lerTexto(txt)[0];
+      if(r&&r.taco){const temQtd=/\d|\b(uma?|duas|dois|tres|três|meia|meio|colher|concha|fatia|unidade|copo|xicara|xícara|prato|pedaço)/i.test(txt);
+        it.taco=r.taco; if(temQtd||!it.g) it.g=r.g; if(temQtd) it.nome=r.nome; applyTaco(it); rows();}
+      else if(!it.taco&&!(+it.kcal)) toast("Não achei esse alimento na Tabela TACO. Digite as calorias ao lado.",4000);});
     d.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.del,1);rows()});};
   rows();
   d.querySelector("#eAdd").onclick=()=>{items.push(food("","",100,null,{kcal:0}));rows();const ins=d.querySelectorAll('#eRows input[data-f="nome"]');ins[ins.length-1].focus()};
