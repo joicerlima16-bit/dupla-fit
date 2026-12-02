@@ -168,10 +168,17 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .exd .anim{border-radius:20px;background:#16161C;border:1px solid var(--line);margin:10px 0 6px;overflow:hidden}
 .exd .anim svg{display:block;width:100%;height:auto}
 .exd .anim3d{aspect-ratio:5/4}
-.exd .ilu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
-.exd .ilu figure{margin:0;border-radius:18px;background:#16161C;border:1px solid var(--line);padding:10px 8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-.exd .ilu img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
-.exd .ilu figcaption{font-size:.72rem;color:var(--muted);margin-top:4px}
+.iluA{position:relative;border-radius:20px;background:#16161C;border:1px solid var(--line);margin:10px 0 8px;aspect-ratio:1;max-height:340px;width:100%;overflow:hidden}
+.iluA img,.ilut img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;display:block}
+.iluA .f2,.ilut .f2{opacity:0;animation:iluF 2.6s ease-in-out infinite}
+.iluA .fase{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;font-size:.7rem}
+.iluA .fase b{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.iluA .fase .a{animation:iluA 2.6s ease-in-out infinite}.iluA .fase .b{animation:iluF2 2.6s ease-in-out infinite}
+.ilut{position:absolute;inset:0}
+@keyframes iluF{0%,40%{opacity:0}48%,90%{opacity:1}98%,100%{opacity:0}}
+@keyframes iluA{0%,40%,98%,100%{color:var(--him);border-color:var(--him)}48%,90%{color:var(--muted);border-color:var(--line)}}
+@keyframes iluF2{0%,40%,98%,100%{color:var(--muted);border-color:var(--line)}48%,90%{color:var(--him);border-color:var(--him)}}
+@media (prefers-reduced-motion:reduce){.iluA .f2,.ilut .f2,.iluA .fase b{animation:none}.iluA .f2{opacity:.5}}
 .exd .leg{display:flex;gap:14px;font-size:.72rem;color:var(--muted);margin-bottom:12px}
 .exd .leg i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .exd .mus{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
@@ -1167,7 +1174,7 @@ function exDetalhe(name){
     :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" alt="${esc(x.ap)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
     :`<div class="foto"><div class="semfoto">Ainda não há foto livre deste aparelho. Tire uma na academia e ela fica salva aqui para vocês dois.</div></div>`;
   const d=sheet(`<div class="exd"><h4>${esc(name)}</h4><div class="small muted">${esc(x.m)} · ${sets(x.m)} · ${esc(x.ap)}</div>
-    ${il?`<div class="ilu"><figure><img src="${il.inicio}" alt="Início do movimento"><figcaption>Início</figcaption></figure><figure><img src="${il.fim}" alt="Fim do movimento"><figcaption>Fim</figcaption></figure></div>
+    ${il?`<div class="iluA" role="img" aria-label="Animação da execução de ${esc(name)}"><img src="${il.inicio}" alt=""><img class="f2" src="${il.fim}" alt=""><span class="fase"><b class="a">início</b><b class="b">fim</b></span></div>
     <div class="cred" style="margin:-2px 0 10px">${il.igual?"":`Desenho de um exercício parecido (${esc(il.titulo)}). `}Ilustração: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-SA 4.0</a> · cores invertidas.</div>`
     :`<div class="anim anim3d" aria-label="Animação 3D da execução de ${esc(name)}"></div><div class="small muted" style="text-align:center;margin:-4px 0 8px">Arraste para girar o boneco</div>`}
     <div class="leg"><span><i style="background:var(--him)"></i>músculo principal</span><span><i style="background:var(--her)"></i>auxiliar</span></div>
