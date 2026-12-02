@@ -306,9 +306,9 @@ const AN={
   panturrilha:{prop:["M90 150H126V144H90"],kit:null,poses:[
     {...ST,hip:[100,82],ua:180,fa:180,th:180,sh:180},
     {...ST,hip:[100,72],ua:180,fa:180,th:180,sh:180}]},
-  pelvica:{prop:[PR.bench(100,20,62)],kit:"bar",barOn:"hip",poses:[
-    {hip:[86,134],t:-60,ua:120,fa:150,foot:[124,148]},
-    {hip:[90,104],t:-88,ua:150,fa:170,foot:[124,148]}]},
+  pelvica:{prop:[PR.bench(102,14,60)],kit:"bar",barOn:"hip",poses:[
+    {hip:[86,134],t:-35,ua:120,fa:150,foot:[124,148]},
+    {hip:[104,98],t:-90,ua:150,fa:170,foot:[124,148]}]},
   abdutora:{view:"front",seat:true,prop:["M74 112H126"],kit:null,poses:[
     {...ST,hip:[100,110],ua:172,fa:180,thL:0},{...ST,hip:[100,110],ua:172,fa:180,thL:26}]},
   coice:{kit:null,cable:[176,146],ankleCable:true,poses:[
@@ -323,9 +323,8 @@ const AN={
   pranchaMaos:{kit:null,hold:true,poses:[
     {hip:[78,124],t:78,hand:[132,149],ev:[-1,0],foot:[22,148],kv:[0,1]},
     {hip:[78,123],t:78,hand:[132,149],ev:[-1,0],foot:[22,148],kv:[0,1]}]},
-  pranchaLateral:{kit:null,hold:true,poses:[
-    {hip:[80,118],t:72,ua:168,fa:92,foot:[22,148],kv:[0,1],ua2:150,fa2:150},
-    {hip:[80,116],t:72,ua:168,fa:92,foot:[22,148],kv:[0,1],ua2:150,fa2:150}]},
+  pranchaLateral:{view:"front",lateral:76,kit:null,hold:true,poses:[
+    {...ST,hip:[100,86],ua:180,fa:180,sobe:0},{...ST,hip:[100,86],ua:180,fa:180,sobe:-3}]},
   curlup:{kit:null,poses:[
     {hip:[100,140],t:-90,hd:0,ua:90,fa:-90,foot:[150,148],kv:[0,-1]},
     {hip:[100,140],t:-74,hd:-10,ua:90,fa:-90,foot:[150,148],kv:[0,-1]}]},
@@ -434,6 +433,7 @@ function drawFront(p,def,prim,sec){
 }
 
 function frame(def,t,prim,sec){
+  t=((t%1)+1)%1;
   const P=def.poses, n=P.length;
   let pose;
   if(n===2){const e=def.hold?.5-.5*Math.cos(t*2*Math.PI):.5-.5*Math.cos(t*2*Math.PI); pose=mixPose(P[0],P[1],e)}
@@ -473,6 +473,8 @@ const CSS=`.exanim .bo{stroke:#ECECF2;fill:none;stroke-linecap:round}
 
 function css(){if(!document.getElementById("exanim-css")){const st=document.createElement("style");st.id="exanim-css";st.textContent=CSS;document.head.appendChild(st)}}
 /* quadro parado do meio do movimento, para a lista */
+function slug(n){return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function thumb(ex){return ex&&ex.n?`<img src="ex3d/${slug(ex.n)}.webp" alt="" loading="lazy" onerror="this.outerHTML=window.EXERCICIOS.miniatura(window.EXERCICIOS.achar('${ex.n.replace(/'/g,"")}')||{})">`:miniatura(ex)}
 function miniatura(ex){const def=AN[ex.an]; if(!def) return ""; css();
   return `<svg class="exanim" viewBox="0 0 200 160" aria-hidden="true">${frame(def,.25,ex.mu[0],ex.mu[1])}</svg>`}
 /* liga a animação num <svg>; devolve função para parar */
@@ -496,5 +498,5 @@ const fotoUrl=(f,w=640)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+
 const fotoPagina=f=>"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(f.replace(/ /g,"_"));
 const LIC={"CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY-SA 2.0":"https://creativecommons.org/licenses/by-sa/2.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/","CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/"};
 
-window.EXERCICIOS={miniatura,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
+window.EXERCICIOS={solve,mixPose,ik,dir,Lseg:L,miniatura,thumb,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
 })();

@@ -167,6 +167,7 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .libg button[aria-pressed=true]{background:var(--him);color:var(--bg);border-color:var(--him)}
 .exd .anim{border-radius:20px;background:#16161C;border:1px solid var(--line);margin:10px 0 6px;overflow:hidden}
 .exd .anim svg{display:block;width:100%;height:auto}
+.exd .anim3d{aspect-ratio:5/4}
 .exd .leg{display:flex;gap:14px;font-size:.72rem;color:var(--muted);margin-bottom:12px}
 .exd .leg i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .exd .mus{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
@@ -905,7 +906,7 @@ function render(){
   const af=avoidFlags();
   $("#adapt").hidden=!(af.length&&rem.length);
   $("#adapt").innerHTML=af.length&&rem.length?`<b>Adaptado para ${af.map(f=>FNAME[f]).join(" e ")}.</b> Tiramos ${rem.length>3?rem.slice(0,3).map(esc).join(", ")+" e outros":rem.length>1?rem.slice(0,-1).map(esc).join(", ")+" e "+esc(rem[rem.length-1]):esc(rem[0])}, que estudos apontam como risco. Toque num exercício para ver os ajustes e a fonte.`:"";
-  $("#exList").innerHTML=exs.length?exs.map((e,i)=>`<div class="ex"><input type="checkbox" id="ex${i}" ${st.done?'checked':''}><button class="exth" data-exd="${esc(e.n)}" aria-label="Ver execução de ${esc(e.n)}">${EXS.miniatura(EXS.achar(e.n)||{})}<span>ver</span></button><button class="exn" data-exd="${esc(e.n)}">${esc(e.n)}<small>${e.m} · ${sets(e.m)} · ${stars(e.e)}${ajustes(e.n).length?' · <span class="aj">com ajuste</span>':""}</small></button><button class="more" data-exo="${esc(e.n)}" aria-label="Opções de ${esc(e.n)}">⋯</button></div>`).join("")
+  $("#exList").innerHTML=exs.length?exs.map((e,i)=>`<div class="ex"><input type="checkbox" id="ex${i}" ${st.done?'checked':''}><button class="exth" data-exd="${esc(e.n)}" aria-label="Ver execução de ${esc(e.n)}">${EXS.thumb(EXS.achar(e.n)||{})}<span>ver</span></button><button class="exn" data-exd="${esc(e.n)}">${esc(e.n)}<small>${e.m} · ${sets(e.m)} · ${stars(e.e)}${ajustes(e.n).length?' · <span class="aj">com ajuste</span>':""}</small></button><button class="more" data-exo="${esc(e.n)}" aria-label="Opções de ${esc(e.n)}">⋯</button></div>`).join("")
     :`<p class="muted small">Dia de descanso. Uma caminhada leve conta para os passos.</p>`;
   $("#finish").textContent=st.done?"Treino concluído":"Concluir treino";
   // feed
@@ -1162,7 +1163,7 @@ function exDetalhe(name){
     :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" alt="${esc(x.ap)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
     :`<div class="foto"><div class="semfoto">Ainda não há foto livre deste aparelho. Tire uma na academia e ela fica salva aqui para vocês dois.</div></div>`;
   const d=sheet(`<div class="exd"><h4>${esc(name)}</h4><div class="small muted">${esc(x.m)} · ${sets(x.m)} · ${esc(x.ap)}</div>
-    <div class="anim"><svg aria-label="Animação da execução de ${esc(name)}"></svg></div>
+    <div class="anim anim3d" aria-label="Animação 3D da execução de ${esc(name)}"></div><div class="small muted" style="text-align:center;margin:-4px 0 8px">Arraste para girar o boneco</div>
     <div class="leg"><span><i style="background:var(--him)"></i>músculo principal</span><span><i style="background:var(--her)"></i>auxiliar</span></div>
     <div class="lbl">Músculos trabalhados</div>
     <div class="mus">${x.mu[0].map(k=>`<span class="p">${esc(nm(k))}</span>`).join("")}${x.mu[1].map(k=>`<span class="s">${esc(nm(k))}</span>`).join("")}</div>
@@ -1172,7 +1173,9 @@ function exDetalhe(name){
     <label class="btn ghost" for="aparIn" style="display:block;text-align:center;margin-top:10px">${minha?"Trocar a foto do aparelho":"Fotografar o aparelho na academia"}<input type="file" id="aparIn" accept="image/*" capture="environment" hidden></label>
     <p class="small muted" style="margin-top:12px">Músculos: <a href="${EXS.FONTES.freedb.url}" target="_blank" rel="noopener">free-exercise-db</a> (domínio público). As regras de lesão não substituem a orientação de um médico ou fisioterapeuta.</p>
     <button class="btn ghost" id="exTroca">Trocar ou tirar este exercício</button><button class="btn ghost" data-close>Fechar</button></div>`);
-  EXS.animar(d.querySelector(".anim svg"),x);
+  const an=d.querySelector(".anim3d"), svg2d=()=>{an.innerHTML='<svg></svg>';EXS.animar(an.querySelector("svg"),x)};
+  let gl=false; try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(_){}
+  if(gl) import("./exercicios3d.js").then(m=>m.montar(an,x)).catch(svg2d); else svg2d();
   d.querySelector("#exTroca").onclick=()=>{d.remove();exOptions(name)};
   d.querySelector("#aparIn").onchange=async e=>{
     const f=await miniatura(e.target.files[0],720,.72); if(!f){toast("Não consegui ler essa foto.");return}
@@ -1186,7 +1189,7 @@ function biblioteca(grupo){
   grupo=grupo||Object.keys(LIB)[0];
   const d=sheet(`<h4>Exercícios e aparelhos</h4><div class="small muted">Toque em um exercício para ver a animação, os músculos, a foto do aparelho e os cuidados.</div>
     <div class="libg">${Object.keys(LIB).map(g=>`<button data-g="${g}" aria-pressed="${g===grupo}">${g}</button>`).join("")}</div>
-    <div>${LIB[grupo].map(x=>{const ev=blocked(x), aj=ajustes(x.n).length;return `<button class="libi" data-n="${esc(x.n)}"><span class="exth">${EXS.miniatura(EXS.achar(x.n)||{})}</span><span class="exth">${APAR[x.n]?`<img src="${APAR[x.n].foto}" alt="">`:x.foto?`<img src="${EXS.fotoUrl(x.foto.f,240)}" alt="" loading="lazy">`:""}</span><span><b>${esc(x.n)}</b><small>${esc(x.ap||"")}${ev?' · <span style="color:var(--her)">evitar pela sua lesão</span>':aj?' · <span style="color:var(--warn)">com ajuste</span>':""}</small></span></button>`}).join("")}</div>
+    <div>${LIB[grupo].map(x=>{const ev=blocked(x), aj=ajustes(x.n).length;return `<button class="libi" data-n="${esc(x.n)}"><span class="exth">${EXS.thumb(EXS.achar(x.n)||{})}</span><span class="exth">${APAR[x.n]?`<img src="${APAR[x.n].foto}" alt="">`:x.foto?`<img src="${EXS.fotoUrl(x.foto.f,240)}" alt="" loading="lazy">`:""}</span><span><b>${esc(x.n)}</b><small>${esc(x.ap||"")}${ev?' · <span style="color:var(--her)">evitar pela sua lesão</span>':aj?' · <span style="color:var(--warn)">com ajuste</span>':""}</small></span></button>`}).join("")}</div>
     <button class="btn ghost" data-close>Fechar</button>`);
   d.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{d.remove();biblioteca(b.dataset.g)});
   d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{d.remove();exDetalhe(b.dataset.n)});
