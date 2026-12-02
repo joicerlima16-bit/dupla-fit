@@ -71,7 +71,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          for m in gemini-2.5-flash gemini-flash-latest; do
+          for m in gemini-3.5-flash gemini-3.5-flash-lite gemini-flash-latest gemini-flash-lite-latest; do
             echo "--- $m"
             curl -sS -w "\nHTTP %{http_code}\n" "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent" \
               -H "x-goog-api-key: $GEMINI_API_KEY" -H "content-type: application/json" \

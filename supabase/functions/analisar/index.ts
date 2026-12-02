@@ -12,7 +12,8 @@ function chaveServidor(): string {
 }
 const SERVICE_KEY = chaveServidor();
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-const MODELOS = [Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash", "gemini-flash-latest"];
+// Modelos tentados em ordem: se um sumiu (404) ou está lotado (503/500), passa para o próximo.
+const MODELOS = [...new Set([Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"])];
 const db = createClient(SUPA_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -45,11 +46,12 @@ Deno.serve(async (req) => {
   if (imagem) parts.push({ inline_data: { mime_type: "image/jpeg", data: imagem } });
   const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
 
+  let ultimo = 0;
   for (const modelo of MODELOS) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body,
     });
-    if (r.status === 404) continue; // modelo não existe mais: tenta o próximo
+    if (r.status === 404 || r.status === 503 || r.status === 500) { console.warn("gemini", modelo, r.status); ultimo = r.status; continue; }
     if (r.status === 429) return json({ erro: "limite" }, 429);
     if (!r.ok) { const t = await r.text(); console.error("gemini", r.status, t); return json({ erro: "ia " + r.status + ": " + t.slice(0, 160) }, 502); }
     const out = await r.json();
@@ -61,5 +63,5 @@ Deno.serve(async (req) => {
       return json({ erro: "formato" }, 502);
     }
   }
-  return json({ erro: "modelo" }, 502);
+  return json({ erro: ultimo === 503 ? "IA ocupada, tente de novo" : "modelo " + ultimo }, 502);
 });
