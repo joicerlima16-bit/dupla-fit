@@ -477,7 +477,7 @@ const ILU={"Supino reto com barra": ["supino-reto-com-barra", "Bench Press", 1],
 /* Ilustrações Everkinetic (github.com/everkinetic/data), CC BY-SA 4.0, cores invertidas para o tema escuro. [arquivo, nome original, 1 = mesmo exercício / 0 = exercício parecido] */
 function ilustracao(ex){const i=ex&&ILU[ex.n];return i?{inicio:`ilustracoes/${i[0]}-1.webp`,fim:`ilustracoes/${i[0]}-2.webp`,titulo:i[1],igual:!!i[2]}:null}
 function slug(n){return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-function thumb(ex){const il=ilustracao(ex);if(il)return `<img src="${il.fim}" alt="" loading="lazy" style="object-fit:contain;padding:3px">`;return ex&&ex.n?`<img src="ex3d/${slug(ex.n)}.webp" alt="" loading="lazy" onerror="this.outerHTML=window.EXERCICIOS.miniatura(window.EXERCICIOS.achar('${ex.n.replace(/'/g,"")}')||{})">`:miniatura(ex)}
+function thumb(ex){const il=ilustracao(ex);if(il)return `<i class="ilut"><img src="${il.inicio}" alt="" loading="lazy"><img class="f2" src="${il.fim}" alt="" loading="lazy"></i>`;return ex&&ex.n?`<img src="ex3d/${slug(ex.n)}.webp" alt="" loading="lazy" onerror="this.outerHTML=window.EXERCICIOS.miniatura(window.EXERCICIOS.achar('${ex.n.replace(/'/g,"")}')||{})">`:miniatura(ex)}
 function miniatura(ex){const def=AN[ex.an]; if(!def) return ""; css();
   return `<svg class="exanim" viewBox="0 0 200 160" aria-hidden="true">${frame(def,.25,ex.mu[0],ex.mu[1])}</svg>`}
 /* liga a animação num <svg>; devolve função para parar */
