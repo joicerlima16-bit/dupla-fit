@@ -54,8 +54,8 @@ const LIB={
   Costas:[
     {n:"Puxada frontal",e:3,db:"Wide-Grip_Lat_Pulldown",mu:[["lats"],["biceps","middle back","shoulders"]],ap:"Puxador alto (pulley)",foto:C("Lat pulldown machine 20180112.jpg","Santeri Viinamäki","CC BY-SA 4.0"),an:"puxada"},
     {n:"Remada baixa, pegada neutra",e:3,db:"Seated_Cable_Rows",mu:[["middle back"],["biceps","lats","shoulders"]],ap:"Remada baixa (pulley baixo)",foto:C("Woman using a seated cable row machine at the gym.jpg","Miguel Angel Omaña Rojas","CC0"),an:"remadaBaixa"},
-    {n:"Remada curvada com barra",e:3,db:"Bent_Over_Barbell_Row",mu:[["middle back"],["biceps","lats","shoulders"]],ap:"Barra livre",foto:null,an:"remadaCurvada"},
-    {n:"Remada na máquina com apoio no peito",e:2,db:"Leverage_Iso_Row",mu:[["lats"],["biceps","middle back"]],ap:"Remada articulada (máquina)",foto:null,an:"remadaMaq"},
+    {n:"Remada curvada com barra",e:3,db:"Bent_Over_Barbell_Row",mu:[["middle back"],["biceps","lats","shoulders"]],ap:"Barra livre",foto:C("Barbell row.jpg","embhoo","CC BY 2.0"),an:"remadaCurvada"},
+    {n:"Remada na máquina com apoio no peito",e:2,db:"Leverage_Iso_Row",mu:[["lats"],["biceps","middle back"]],ap:"Remada articulada (máquina)",foto:C("Woman using a seated cable row machine at the gym.jpg","Miguel Angel Omaña Rojas","CC0"),an:"remadaMaq"},
     {n:"Pulldown com braço estendido",e:2,db:"Straight-Arm_Pulldown",mu:[["lats"],[]],ap:"Estação de cabos",foto:MAQ_CABO,an:"pulldownReto"}],
   Ombros:[
     {n:"Desenvolvimento com halteres",e:3,db:"Dumbbell_Shoulder_Press",mu:[["shoulders"],["triceps"]],ap:"Banco com encosto e halteres",foto:C("Girl doing dumbbell shoulder press.jpg","Trainer Academy","CC BY-SA 3.0"),an:"desenvolvimento"},
@@ -64,14 +64,14 @@ const LIB={
     {n:"Elevação lateral com halteres",e:2,db:"Side_Lateral_Raise",mu:[["shoulders"],[]],ap:"Halteres",foto:C("DumbbellLateralRaise.JPG","George Stepanek","CC BY-SA 3.0"),an:"elevacao"},
     {n:"Crucifixo inverso na máquina",e:2,db:"Reverse_Machine_Flyes",mu:[["shoulders"],[]],ap:"Voador (sentado de frente para o encosto)",foto:VOADOR,an:"voadorInverso"}],
   "Bíceps":[
-    {n:"Rosca direta com barra",e:3,db:"Barbell_Curl",mu:[["biceps"],["forearms"]],ap:"Barra (reta ou W)",foto:null,an:"rosca"},
+    {n:"Rosca direta com barra",e:3,db:"Barbell_Curl",mu:[["biceps"],["forearms"]],ap:"Barra (reta ou W)",foto:C("Young attractive man athlete doing exercise with the barbell in the gym.jpg","Nenad Stojkovic","CC BY 2.0"),an:"rosca"},
     {n:"Rosca na máquina (Scott)",e:3,db:"Machine_Preacher_Curls",mu:[["biceps"],[]],ap:"Banco Scott",foto:C("PreacherBenchBicepsCurl.JPG","George Stepanek","CC BY-SA 3.0"),an:"scott"},
     {n:"Rosca alternada com halteres",e:2,db:"Dumbbell_Alternate_Bicep_Curl",mu:[["biceps"],["forearms"]],ap:"Halteres",foto:C("Dumbbell bicep curls.jpg","PTPioneer","CC BY 2.0"),an:"roscaHalter"},
-    {n:"Rosca martelo, pegada neutra",e:2,db:"Hammer_Curls",mu:[["biceps"],[]],ap:"Halteres",foto:null,an:"roscaHalter"}],
+    {n:"Rosca martelo, pegada neutra",e:2,db:"Hammer_Curls",mu:[["biceps"],[]],ap:"Halteres",foto:C("Dumbbells on rack 20180112.jpg","Santeri Viinamäki","CC BY-SA 4.0"),an:"roscaHalter"}],
   "Tríceps":[
     {n:"Tríceps na corda",e:3,db:"Triceps_Pushdown_-_Rope_Attachment",mu:[["triceps"],[]],ap:"Polia alta com corda",foto:C("CableMachinePushdown.JPG","George Stepanek","CC BY-SA 3.0"),an:"tricepsCorda"},
-    {n:"Tríceps testa com barra",e:3,db:"EZ-Bar_Skullcrusher",mu:[["triceps"],["forearms"]],ap:"Banco reto e barra W",foto:null,an:"tricepsTesta"},
-    {n:"Tríceps na máquina",e:2,db:"Machine_Triceps_Extension",mu:[["triceps"],[]],ap:"Tríceps articulado (máquina)",foto:null,an:"tricepsMaq"},
+    {n:"Tríceps testa com barra",e:3,db:"EZ-Bar_Skullcrusher",mu:[["triceps"],["forearms"]],ap:"Banco reto e barra W",foto:C("DumbbellTricepsExtension.JPG","George Stepanek","CC BY-SA 3.0"),an:"tricepsTesta"},
+    {n:"Tríceps na máquina",e:2,db:"Machine_Triceps_Extension",mu:[["triceps"],[]],ap:"Tríceps articulado (máquina)",foto:C("DumbbellTricepsExtension.JPG","George Stepanek","CC BY-SA 3.0"),an:"tricepsMaq"},
     {n:"Mergulho no banco",e:2,db:"Bench_Dips",mu:[["triceps"],["chest","shoulders"]],ap:"Banco reto",foto:C("US Navy 090212-N-2475A-005 Machinist's Mate 2nd Class John Brechwald, from San Jose, Calif., performs bench dips with two 45 lb weights.jpg","Marinha dos EUA","Domínio público"),an:"mergulho"},
     {n:"Tríceps coice no cabo",e:2,db:"Cable_One_Arm_Tricep_Extension",mu:[["triceps"],[]],ap:"Estação de cabos (polia baixa)",foto:MAQ_CABO,an:"tricepsCoice"}],
   Pernas:[
@@ -80,24 +80,24 @@ const LIB={
     {n:"Hack na máquina",e:3,db:"Hack_Squat",mu:[["quadriceps"],["calves","glutes","hamstrings"]],ap:"Hack squat",foto:C("HackSquatMachineExercise.JPG","George Stepanek","CC BY-SA 3.0"),an:"hack"},
     {n:"Cadeira extensora",e:2,db:"Leg_Extensions",mu:[["quadriceps"],[]],ap:"Cadeira extensora",foto:C("Stephen Leg Extension.jpg","Sdicristina","CC0"),an:"extensora"},
     {n:"Mesa flexora",e:2,db:"Lying_Leg_Curls",mu:[["hamstrings"],[]],ap:"Mesa flexora",foto:C("LyingLegCurlMachineExercise.JPG","George Stepanek","CC BY-SA 3.0"),an:"flexora"},
-    {n:"Stiff com halteres",e:3,db:"Stiff-Legged_Dumbbell_Deadlift",mu:[["hamstrings"],["glutes","lower back"]],ap:"Halteres",foto:null,an:"stiff"},
+    {n:"Stiff com halteres",e:3,db:"Stiff-Legged_Dumbbell_Deadlift",mu:[["hamstrings"],["glutes","lower back"]],ap:"Halteres",foto:C("DumbbellDeadlift.JPG","George Stepanek","CC BY-SA 3.0"),an:"stiff"},
     {n:"Panturrilha na máquina",e:1,db:"Standing_Calf_Raises",mu:[["calves"],[]],ap:"Panturrilha (máquina)",foto:C("SeatedCalfRaiseMachineExercise.JPG","George Stepanek","CC BY-SA 3.0"),an:"panturrilha"}],
   "Glúteos":[
-    {n:"Elevação pélvica",e:3,db:"Barbell_Hip_Thrust",mu:[["glutes"],["calves","hamstrings"]],ap:"Banco e barra com protetor",foto:null,an:"pelvica"},
+    {n:"Elevação pélvica",e:3,db:"Barbell_Hip_Thrust",mu:[["glutes"],["calves","hamstrings"]],ap:"Banco e barra com protetor",foto:C("Barbell pad.jpg","RickyBennison","CC0"),an:"pelvica"},
     {n:"Cadeira abdutora",e:2,db:"Thigh_Abductor",mu:[["abductors"],["glutes"]],ap:"Cadeira abdutora",foto:C("Hip abductor machine.jpg","Teemeah","CC BY-SA 4.0"),an:"abdutora"},
     {n:"Glúteo no cabo (coice)",e:2,db:"One-Legged_Cable_Kickback",mu:[["glutes"],["hamstrings"]],ap:"Estação de cabos com tornozeleira",foto:MAQ_CABO,an:"coice"},
     {n:"Afundo com halteres",e:3,db:"Dumbbell_Lunges",mu:[["quadriceps"],["calves","glutes","hamstrings"]],ap:"Halteres",foto:C("Dumbbell lunges.jpg","Tyler Read","CC BY 2.0"),an:"afundo"}],
   "Abdômen":[
     {n:"Prancha no antebraço",e:3,db:"Plank",mu:[["abdominals"],[]],ap:"Colchonete",foto:C("A U.S. Coast Guard recruit, assigned to Company Oscar 188, performs a plank during incentive training at Coast Guard Training Center Cape May in Cape May, N.J., July 31, 2013 130731-G-WA946-943.jpg","Guarda Costeira dos EUA","Domínio público"),an:"prancha"},
     {n:"Prancha lateral",e:3,db:"Side_Bridge",mu:[["abdominals"],["shoulders"]],ap:"Colchonete",foto:C("Side Plank.jpg","Jaykayfit","CC BY-SA 3.0"),an:"pranchaLateral"},
-    {n:"Abdominal curto (curl-up)",e:3,db:"Crunches",mu:[["abdominals"],[]],ap:"Colchonete",foto:null,an:"curlup"},
+    {n:"Abdominal curto (curl-up)",e:3,db:"Crunches",mu:[["abdominals"],[]],ap:"Colchonete",foto:C("Yoga mat and water bottle in a living room.jpg","Femivaco","CC BY 4.0"),an:"curlup"},
     {n:"Prancha com as mãos",e:2,db:"Plank",mu:[["abdominals"],[]],ap:"Colchonete",foto:C("Plank.jpg","Jaykayfit","CC BY-SA 3.0"),an:"pranchaMaos"},
-    {n:"Abdominal na máquina",e:2,db:"Ab_Crunch_Machine",mu:[["abdominals"],[]],ap:"Abdominal (máquina)",foto:null,an:"abdMaq"},
+    {n:"Abdominal na máquina",e:2,db:"Ab_Crunch_Machine",mu:[["abdominals"],[]],ap:"Abdominal (máquina)",foto:C("JTF Pumping Iron DVIDS204608.jpg","Sgt. Carmen Steinbach (Exército dos EUA)","Domínio público"),an:"abdMaq"},
     {n:"Elevação de pernas deitada",e:2,db:"Flat_Bench_Lying_Leg_Raise",mu:[["abdominals"],[]],ap:"Banco ou colchonete",foto:C("Straight Leg Raise Exercise.jpeg","Fruityfruit","CC BY-SA 3.0"),an:"elevPernas"},
     {n:"Abdominal bicicleta",e:2,db:"Air_Bike",mu:[["abdominals"],[]],ap:"Colchonete",foto:C("Bicycle crunch with back support.jpg","Tim Cigelske","CC BY-SA 2.0"),an:"abdBicicleta"}],
   Cardio:[
     {n:"Esteira inclinada",e:3,db:"Walking_Treadmill",mu:[["quadriceps"],["calves","glutes","hamstrings"]],ap:"Esteira",foto:C("Fit young man caucasian running on machine treadmill workout in gym.jpg","Nenad Stojkovic","CC BY 2.0"),an:"esteira"},
-    {n:"Escada",e:3,db:"Step_Mill",mu:[["quadriceps"],["calves","glutes","hamstrings"]],ap:"Simulador de escada",foto:null,an:"escada"},
+    {n:"Escada",e:3,db:"Step_Mill",mu:[["quadriceps"],["calves","glutes","hamstrings"]],ap:"Simulador de escada",foto:C("Stair machine.jpg","Teemeah","CC BY-SA 4.0"),an:"escada"},
     {n:"Bicicleta",e:2,db:"Bicycling_Stationary",mu:[["quadriceps"],["calves","glutes","hamstrings"]],ap:"Bicicleta ergométrica",foto:C("Fahrrad-Ergometer 01 KMJ.jpg","KMJ","CC BY-SA 3.0"),an:"bike"}]
 };
 
@@ -306,9 +306,9 @@ const AN={
   panturrilha:{prop:["M90 150H126V144H90"],kit:null,poses:[
     {...ST,hip:[100,82],ua:180,fa:180,th:180,sh:180},
     {...ST,hip:[100,72],ua:180,fa:180,th:180,sh:180}]},
-  pelvica:{prop:[PR.bench(100,20,62)],kit:"bar",barOn:"hip",poses:[
-    {hip:[86,134],t:-60,ua:120,fa:150,foot:[124,148]},
-    {hip:[90,104],t:-88,ua:150,fa:170,foot:[124,148]}]},
+  pelvica:{prop:[PR.bench(102,14,60)],kit:"bar",barOn:"hip",poses:[
+    {hip:[86,134],t:-35,ua:120,fa:150,foot:[124,148]},
+    {hip:[104,98],t:-90,ua:150,fa:170,foot:[124,148]}]},
   abdutora:{view:"front",seat:true,prop:["M74 112H126"],kit:null,poses:[
     {...ST,hip:[100,110],ua:172,fa:180,thL:0},{...ST,hip:[100,110],ua:172,fa:180,thL:26}]},
   coice:{kit:null,cable:[176,146],ankleCable:true,poses:[
@@ -323,9 +323,8 @@ const AN={
   pranchaMaos:{kit:null,hold:true,poses:[
     {hip:[78,124],t:78,hand:[132,149],ev:[-1,0],foot:[22,148],kv:[0,1]},
     {hip:[78,123],t:78,hand:[132,149],ev:[-1,0],foot:[22,148],kv:[0,1]}]},
-  pranchaLateral:{kit:null,hold:true,poses:[
-    {hip:[80,118],t:72,ua:168,fa:92,foot:[22,148],kv:[0,1],ua2:150,fa2:150},
-    {hip:[80,116],t:72,ua:168,fa:92,foot:[22,148],kv:[0,1],ua2:150,fa2:150}]},
+  pranchaLateral:{view:"front",lateral:76,kit:null,hold:true,poses:[
+    {...ST,hip:[100,86],ua:180,fa:180,sobe:0},{...ST,hip:[100,86],ua:180,fa:180,sobe:-3}]},
   curlup:{kit:null,poses:[
     {hip:[100,140],t:-90,hd:0,ua:90,fa:-90,foot:[150,148],kv:[0,-1]},
     {hip:[100,140],t:-74,hd:-10,ua:90,fa:-90,foot:[150,148],kv:[0,-1]}]},
@@ -434,6 +433,7 @@ function drawFront(p,def,prim,sec){
 }
 
 function frame(def,t,prim,sec){
+  t=((t%1)+1)%1;
   const P=def.poses, n=P.length;
   let pose;
   if(n===2){const e=def.hold?.5-.5*Math.cos(t*2*Math.PI):.5-.5*Math.cos(t*2*Math.PI); pose=mixPose(P[0],P[1],e)}
@@ -473,6 +473,8 @@ const CSS=`.exanim .bo{stroke:#ECECF2;fill:none;stroke-linecap:round}
 
 function css(){if(!document.getElementById("exanim-css")){const st=document.createElement("style");st.id="exanim-css";st.textContent=CSS;document.head.appendChild(st)}}
 /* quadro parado do meio do movimento, para a lista */
+function slug(n){return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function thumb(ex){return ex&&ex.n?`<img src="ex3d/${slug(ex.n)}.webp" alt="" loading="lazy" onerror="this.outerHTML=window.EXERCICIOS.miniatura(window.EXERCICIOS.achar('${ex.n.replace(/'/g,"")}')||{})">`:miniatura(ex)}
 function miniatura(ex){const def=AN[ex.an]; if(!def) return ""; css();
   return `<svg class="exanim" viewBox="0 0 200 160" aria-hidden="true">${frame(def,.25,ex.mu[0],ex.mu[1])}</svg>`}
 /* liga a animação num <svg>; devolve função para parar */
@@ -494,7 +496,7 @@ const achar=n=>TODOS.find(x=>x.n===n);
 function cuidados(nome,flags){const r=REGRAS[nome]||{};return flags.filter(f=>r[f]).map(f=>({f,lesao:LNOME[f],...r[f],fonte:FONTES[r[f].f]}))}
 const fotoUrl=(f,w=640)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f.replace(/ /g,"_"))+"?width="+w;
 const fotoPagina=f=>"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(f.replace(/ /g,"_"));
-const LIC={"CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY-SA 2.0":"https://creativecommons.org/licenses/by-sa/2.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/","CC0":"https://creativecommons.org/publicdomain/zero/1.0/"};
+const LIC={"CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY-SA 2.0":"https://creativecommons.org/licenses/by-sa/2.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/","CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/"};
 
-window.EXERCICIOS={miniatura,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
+window.EXERCICIOS={solve,mixPose,ik,dir,Lseg:L,miniatura,thumb,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
 })();

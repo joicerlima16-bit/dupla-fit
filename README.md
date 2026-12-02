@@ -38,3 +38,6 @@ O GitHub Actions (`.github/workflows/supabase.yml`) aplica tudo sozinho a cada m
 - `SUPABASE_ACCESS_TOKEN`: criado em supabase.com › Account › Access Tokens.
 - `SUPABASE_DB_PASSWORD`: a senha do banco criada junto com o projeto (dá para trocar em Project Settings › Database).
 - `GEMINI_API_KEY` (opcional): chave grátis do Google AI Studio, para a análise de fotos.
+
+- `exercicios3d.js`: animação 3D de cada exercício (boneco próprio feito com three.js 0.170, licença MIT em `vendor/three-LICENSE.txt`), músculos trabalhados em neon, arraste para girar. Se o aparelho não tiver WebGL, cai na animação 2D de `exercicios.js`.
+- `ex3d/`: miniaturas 3D geradas a partir do mesmo boneco.
