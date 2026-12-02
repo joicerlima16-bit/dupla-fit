@@ -21,6 +21,7 @@ Endereço do app: https://joicerlima16-bit.github.io/dupla-fit/
 ## Arquivos
 
 - `index.html`: o app inteiro (telas, estilos e lógica).
+- `exercicios.js`: biblioteca de exercícios. Músculos da [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (domínio público); cuidados por lesão só com fonte citada (Kolber 2010 para ombro, Powers 2014 para joelho, McGill 1998 para lombar, Polovinets 2018 para punho), marcando se o estudo fala do exercício ou se a regra foi aplicada por semelhança; fotos livres do Wikimedia Commons com crédito; animação em linha gerada em SVG com os músculos em neon.
 - `vendor/supabase-2.118.0.js`: biblioteca oficial do Supabase, guardada aqui para não depender de CDN.
 - `supabase/migrations/`: tabelas, funções da dupla, atalho, avisos e regras de segurança.
 - `manifest.webmanifest` e `icons/`: ícone e nome na Tela de Início.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bwjjslmjyimvguwvxfad.supabase.co wss://bwjjslmjyimvguwvxfad.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://commons.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://bwjjslmjyimvguwvxfad.supabase.co wss://bwjjslmjyimvguwvxfad.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Dupla Fit</title>
 <meta name="theme-color" content="#08080A">
@@ -154,7 +154,24 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .ex{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .ex:last-child{border-bottom:0}
 .ex input{width:22px;height:22px;accent-color:var(--him);flex:none}
-.ex label{flex:1;font-size:.88rem} .ex label small{display:block;color:var(--muted);font-size:.74rem}
+.ex label,.ex .exn{flex:1;font-size:.88rem;text-align:left;color:var(--ink,#fff)} .ex label small,.ex .exn small{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}
+.ex .exn .aj{color:var(--warn)}
+.exd .anim{border-radius:20px;background:#16161C;border:1px solid var(--line);margin:10px 0 6px;overflow:hidden}
+.exd .anim svg{display:block;width:100%;height:auto}
+.exd .leg{display:flex;gap:14px;font-size:.72rem;color:var(--muted);margin-bottom:12px}
+.exd .leg i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.exd .mus{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.exd .mus span{font-size:.76rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.exd .mus .p{border-color:var(--him);color:var(--him)} .exd .mus .s{border-color:var(--her);color:var(--her)}
+.exd .cui{padding:12px;border-radius:16px;background:rgba(255,255,255,.05);margin-bottom:8px;font-size:.84rem}
+.exd .cui b.nv{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.exd .nv.evitar{background:rgba(255,94,126,.18);color:var(--her)} .exd .nv.adaptar{background:rgba(255,194,75,.16);color:var(--warn)} .exd .nv.indicado{background:rgba(124,227,139,.16);color:var(--ok)}
+.exd details{margin-top:8px;font-size:.76rem;color:var(--muted)} .exd details summary{cursor:pointer;color:var(--ink,#fff)}
+.exd details p{margin:6px 0} .exd a{color:var(--him)}
+.exd .foto{border-radius:18px;overflow:hidden;background:#16161C;border:1px solid var(--line)}
+.exd .foto img{display:block;width:100%;max-height:260px;object-fit:cover}
+.exd .cred{font-size:.68rem;color:var(--muted);padding:8px 10px}
+.exd .semfoto{font-size:.8rem;color:var(--muted);padding:14px}
 .counter{display:flex;align-items:center;gap:12px}
 .counter button{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);font-size:1.1rem;font-weight:700}
 
@@ -548,6 +565,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 </div>
 
 <script src="vendor/supabase-2.118.0.js"></script>
+<script src="exercicios.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -635,22 +653,15 @@ function paceInfo(p){const a=Math.abs(p);
   return a<=0.5?[`ganhar ${fmt1(a)} kg por semana, um ritmo seguro`,"ok"]:[`ganhar ${fmt1(a)} kg por semana, que tende a virar gordura. Tente um prazo maior`,"warn"];}
 
 /* ---------- biblioteca de exercícios ----------
-   e = eficiência (3 = mais eficiente), f = o que força: w punho/mão, o ombro, j joelho, l lombar */
-const LIB={
-  Peito:[{n:"Supino reto com barra",e:3,f:"wo"},{n:"Supino na máquina, pegada neutra",e:3,f:""},{n:"Supino com halteres",e:3,f:"w"},{n:"Crucifixo na máquina (voador)",e:2,f:""},{n:"Crossover no cabo",e:2,f:""},{n:"Flexão de braço",e:2,f:"w"}],
-  Costas:[{n:"Puxada frontal",e:3,f:""},{n:"Remada baixa, pegada neutra",e:3,f:""},{n:"Remada curvada com barra",e:3,f:"wl"},{n:"Remada na máquina com apoio no peito",e:2,f:""},{n:"Pulldown com braço estendido",e:2,f:""}],
-  Ombros:[{n:"Desenvolvimento com halteres",e:3,f:"wo"},{n:"Desenvolvimento na máquina",e:3,f:"o"},{n:"Elevação lateral no cabo",e:2,f:""},{n:"Elevação lateral com halteres",e:2,f:"w"},{n:"Crucifixo inverso na máquina",e:2,f:""}],
-  "Bíceps":[{n:"Rosca direta com barra",e:3,f:"w"},{n:"Rosca na máquina (Scott)",e:3,f:""},{n:"Rosca alternada com halteres",e:2,f:"w"},{n:"Rosca martelo, pegada neutra",e:2,f:""}],
-  "Tríceps":[{n:"Tríceps na corda",e:3,f:""},{n:"Tríceps testa com barra",e:3,f:"wo"},{n:"Tríceps na máquina",e:2,f:""},{n:"Mergulho no banco",e:2,f:"wo"},{n:"Tríceps coice no cabo",e:2,f:""}],
-  Pernas:[{n:"Agachamento livre com barra",e:3,f:"wjl"},{n:"Leg press",e:3,f:"j"},{n:"Hack na máquina",e:3,f:"j"},{n:"Cadeira extensora",e:2,f:"j"},{n:"Mesa flexora",e:2,f:""},{n:"Stiff com halteres",e:3,f:"wl"},{n:"Panturrilha na máquina",e:1,f:""}],
-  "Glúteos":[{n:"Elevação pélvica",e:3,f:""},{n:"Cadeira abdutora",e:2,f:""},{n:"Glúteo no cabo (coice)",e:2,f:""},{n:"Afundo com halteres",e:3,f:"wj"}],
-  "Abdômen":[{n:"Prancha no antebraço",e:3,f:""},{n:"Prancha com as mãos",e:2,f:"w"},{n:"Abdominal na máquina",e:2,f:""},{n:"Elevação de pernas deitada",e:2,f:"l"},{n:"Abdominal bicicleta",e:2,f:""}],
-  Cardio:[{n:"Esteira inclinada",e:3,f:""},{n:"Escada",e:3,f:"j"},{n:"Bicicleta",e:2,f:""}]
-};
-const LES={"Punho / mão":"w","Ombro":"o","Joelho":"j","Coluna / lombar":"l"};
+   Vem de exercicios.js: músculos da free-exercise-db, cuidados por lesão só com fonte citada,
+   fotos livres do Wikimedia Commons e animação em linha. e = eficiência (3 = mais eficiente). */
+const EXS=window.EXERCICIOS;
+const LIB=EXS.LIB;
+const LES=EXS.LESAO;
 const FNAME={w:"o punho",o:"o ombro",j:"o joelho",l:"a lombar"};
 const avoidFlags=()=>P.lesoes.map(l=>LES[l]).filter(Boolean);
-const blocked=x=>avoidFlags().some(f=>x.f.includes(f));
+const blocked=x=>avoidFlags().some(f=>(EXS.REGRAS[x.n]||{})[f]?.nv==="evitar");
+const ajustes=n=>EXS.cuidados(n,avoidFlags()).filter(c=>c.nv==="adaptar");
 function sets(m){if(m==="Cardio")return "20 min"; return {perder:"3 × 12 a 15",ganhar:"4 × 8 a 10",ambos:"3 a 4 × 10 a 12"}[P.foco]}
 function muscleOf(name){return Object.keys(LIB).find(m=>LIB[m].some(x=>x.n===name))}
 function dayExercises(muscles){
@@ -742,7 +753,7 @@ async function carregarRegistros(){
   const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",desde).order("criado_em",{ascending:false}).limit(1500);
   if(error){toast("Não consegui carregar seus registros. Confira a internet.");return}
   REG.meus=data.filter(r=>r.dono===USER.id); REG.par=data.filter(r=>r.dono!==USER.id);
-  derivar(); render();
+  derivar(); render(); carregarAparelhos();
 }
 async function salvarReg(tipo,dados,id){
   const q=id?sb.from("registros").update({dados}).eq("id",id).select().single()
@@ -883,8 +894,8 @@ function render(){
   $("#todayMin").textContent=tm.length?`${P.tempo} min · ${exs.length} exercícios`:"descanso";
   const af=avoidFlags();
   $("#adapt").hidden=!(af.length&&rem.length);
-  $("#adapt").innerHTML=af.length&&rem.length?`<b>Adaptado para ${af.map(f=>FNAME[f]).join(" e ")}.</b> Tiramos ${rem.slice(0,3).map(esc).join(", ")}${rem.length>3?" e outros":""} e usamos máquinas e pegadas neutras.`:"";
-  $("#exList").innerHTML=exs.length?exs.map((e,i)=>`<div class="ex"><input type="checkbox" id="ex${i}" ${st.done?'checked':''}><label for="ex${i}">${esc(e.n)}<small>${e.m} · ${sets(e.m)} · ${stars(e.e)}</small></label><button class="more" data-exo="${esc(e.n)}" aria-label="Opções de ${esc(e.n)}">⋯</button></div>`).join("")
+  $("#adapt").innerHTML=af.length&&rem.length?`<b>Adaptado para ${af.map(f=>FNAME[f]).join(" e ")}.</b> Tiramos ${rem.length>3?rem.slice(0,3).map(esc).join(", ")+" e outros":rem.length>1?rem.slice(0,-1).map(esc).join(", ")+" e "+esc(rem[rem.length-1]):esc(rem[0])}, que estudos apontam como risco. Toque num exercício para ver os ajustes e a fonte.`:"";
+  $("#exList").innerHTML=exs.length?exs.map((e,i)=>`<div class="ex"><input type="checkbox" id="ex${i}" ${st.done?'checked':''}><button class="exn" data-exd="${esc(e.n)}">${esc(e.n)}<small>${e.m} · ${sets(e.m)} · ${stars(e.e)}${ajustes(e.n).length?' · <span class="aj">com ajuste</span>':""}</small></button><button class="more" data-exo="${esc(e.n)}" aria-label="Opções de ${esc(e.n)}">⋯</button></div>`).join("")
     :`<p class="muted small">Dia de descanso. Uma caminhada leve conta para os passos.</p>`;
   $("#finish").textContent=st.done?"Treino concluído":"Concluir treino";
   // feed
@@ -1055,10 +1066,11 @@ function onboarding(next){
       <div class="lbl">Quantas refeições você faz por dia?</div><div class="counter" style="margin-bottom:14px"><button data-ref="-1" aria-label="Menos">−</button><b class="num" style="font-size:1.3rem">${P.refeicoes}</b><button data-ref="1" aria-label="Mais">+</button></div>
       <label class="field">Algo que você não come ou não gosta?<input id="obNao" value="${esc(P.naoCome)}" placeholder="Ex.: peixe, coentro"></label>`}
     if(step===6){const af=avoidFlags();title="Você tem alguma lesão ou dor?";lead="Assim o app evita exercícios que podem piorar o problema.";
-      const ex=MUS.flatMap(m=>LIB[m].filter(blocked).map(x=>x.n));
+      const ex=MUS.flatMap(m=>LIB[m].filter(blocked).map(x=>x.n)), nAj=MUS.flatMap(m=>LIB[m].filter(x=>!blocked(x)&&ajustes(x.n).length)).length;
       body=`${chipSet("lesoes",["Nenhuma","Punho / mão","Ombro","Joelho","Coluna / lombar","Outra"])}
       <label class="field">Conte mais (opcional)<input id="obLes" value="${esc(P.lesaoTxt)}" placeholder="Ex.: bursite, cisto no punho"></label>
-      ${af.length?`<div class="glass card adapt"><b>Vamos evitar ${ex.length} exercícios</b>, como ${ex.slice(0,3).join(", ").toLowerCase()}, e preferir máquinas e pegada neutra, que pesam menos ${af.map(f=>FNAME[f]).join(" e ")}.</div>`:""}
+      ${af.length?`<div class="glass card adapt">${ex.length?`<b>Vamos tirar ${ex.length} exercício${ex.length>1?"s":""}</b>, como ${ex.slice(0,3).join(", ").toLowerCase()}, e a`:"A"}justar ${nAj} outro${nAj===1?"":"s"} para ${af.map(f=>FNAME[f]).join(" e ")}. As regras vêm de estudos de fisioterapia e biomecânica, e a fonte aparece em cada exercício.</div>`:""}
+      ${P.lesoes.includes("Outra")?`<div class="glass card small">Para outras lesões o app não tem regra automática com fonte confiável. Use "Não quero fazer este" nos exercícios que incomodarem.</div>`:""}
       <div class="small muted">Isto não substitui a orientação de um médico ou fisioterapeuta.</div>`}
     if(step===7){title="E os treinos?";lead="Com isso o app decide quantos exercícios cabem no seu dia.";
       body=`<div class="lbl">Quanto tempo você tem na academia?</div><div class="seg">${[30,45,60,90].map(m=>`<button data-tmin="${m}" aria-pressed="${P.tempo===m}">${m===60?"1 h":m===90?"1h30":m+" min"}</button>`).join("")}</div>
@@ -1117,6 +1129,47 @@ function exOptions(name){
   const orig=Object.keys(st.swap).find(k=>st.swap[k]===name)||name;
   d.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{st.swap[orig]=b.dataset.to;d.remove();render();toast("Exercício trocado")});
   d.querySelector("#noWant").onclick=()=>{st.excl.add(name);delete st.swap[orig];d.remove();render();toast("Não vamos mais sugerir este exercício")};
+}
+
+/* ---------- detalhe do exercício: animação, músculos, cuidados com fonte, foto do aparelho ---------- */
+const APAR={}; /* nome do exercício -> {foto, dono, quando} (fotos tiradas pelo casal na academia) */
+async function carregarAparelhos(){
+  if(!USER) return;
+  const {data,error}=await sb.from("registros").select("id,dono,dados,criado_em").eq("tipo","aparelho").order("criado_em",{ascending:false}).limit(300);
+  if(error||!data) return;
+  for(const k in APAR) delete APAR[k];
+  data.forEach(r=>{const n=r.dados&&r.dados.ex, f=fotoOk(r.dados&&r.dados.foto); if(!n||!f) return;
+    const atual=APAR[n]; if(!atual||(atual.dono!==USER.id&&r.dono===USER.id)) APAR[n]={foto:f,dono:r.dono,id:r.id}});
+}
+function exDetalhe(name){
+  const x=EXS.achar(name); if(!x){exOptions(name);return}
+  const cs=EXS.cuidados(name,avoidFlags()), outra=P.lesoes.includes("Outra");
+  const nm=k=>EXS.MNOME[k]||k;
+  const fonteHtml=c=>`<details><summary>Fonte: ${esc(c.fonte.curta)} · ${c.como==="direto"?"o estudo fala deste exercício":"aplicado por semelhança de movimento"}</summary>
+    <p>${esc(c.fonte.ref)}</p><p>${esc(c.fonte.resumo)}</p><p><a href="${c.fonte.url}" target="_blank" rel="noopener">Abrir o estudo</a></p></details>`;
+  const minha=APAR[name], cf=x.foto;
+  const fotoHtml=minha?`<div class="foto"><img src="${minha.foto}" alt="Aparelho na academia"><div class="cred">Foto tirada por ${minha.dono===USER?.id?"você":"{{PAR}}"} na academia.</div></div>`
+    :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" alt="${esc(x.ap)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
+    :`<div class="foto"><div class="semfoto">Ainda não há foto livre deste aparelho. Tire uma na academia e ela fica salva aqui para vocês dois.</div></div>`;
+  const d=sheet(`<div class="exd"><h4>${esc(name)}</h4><div class="small muted">${esc(x.m)} · ${sets(x.m)} · ${esc(x.ap)}</div>
+    <div class="anim"><svg aria-label="Animação da execução de ${esc(name)}"></svg></div>
+    <div class="leg"><span><i style="background:var(--him)"></i>músculo principal</span><span><i style="background:var(--her)"></i>auxiliar</span></div>
+    <div class="lbl">Músculos trabalhados</div>
+    <div class="mus">${x.mu[0].map(k=>`<span class="p">${esc(nm(k))}</span>`).join("")}${x.mu[1].map(k=>`<span class="s">${esc(nm(k))}</span>`).join("")}</div>
+    ${cs.length?`<div class="lbl">Cuidados para ${esc(cs.map(c=>c.lesao).join(" e "))}</div>`+cs.map(c=>`<div class="cui"><b class="nv ${c.nv}">${{evitar:"evitar",adaptar:"faça com ajuste",indicado:"indicado"}[c.nv]}</b><div>${esc(c.txt)}</div>${fonteHtml(c)}</div>`).join(""):""}
+    ${outra?`<div class="small muted" style="margin-bottom:12px">Para a lesão marcada como "Outra" não há regra automática com fonte confiável. Se incomodar, pare e fale com seu fisioterapeuta.</div>`:""}
+    <div class="lbl">Aparelho</div>${fotoHtml}
+    <label class="btn ghost" for="aparIn" style="display:block;text-align:center;margin-top:10px">${minha?"Trocar a foto do aparelho":"Fotografar o aparelho na academia"}<input type="file" id="aparIn" accept="image/*" capture="environment" hidden></label>
+    <p class="small muted" style="margin-top:12px">Músculos: <a href="${EXS.FONTES.freedb.url}" target="_blank" rel="noopener">free-exercise-db</a> (domínio público). As regras de lesão não substituem a orientação de um médico ou fisioterapeuta.</p>
+    <button class="btn ghost" id="exTroca">Trocar ou tirar este exercício</button><button class="btn ghost" data-close>Fechar</button></div>`);
+  EXS.animar(d.querySelector(".anim svg"),x);
+  d.querySelector("#exTroca").onclick=()=>{d.remove();exOptions(name)};
+  d.querySelector("#aparIn").onchange=async e=>{
+    const f=await miniatura(e.target.files[0],720,.72); if(!f){toast("Não consegui ler essa foto.");return}
+    const {data,error}=await sb.from("registros").insert({tipo:"aparelho",dados:{ex:name,foto:f},dia:HOJE,compartilhado:true}).select("id,dono").single();
+    if(error){toast("Não salvou a foto. Confira a internet e tente de novo.");return}
+    APAR[name]={foto:f,dono:data.dono,id:data.id}; d.remove(); exDetalhe(name); toast("Foto do aparelho salva para vocês dois");
+  };
 }
 
 /* ---------- notificação de exemplo ---------- */
@@ -1749,6 +1802,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.cnt){P.dias=Math.min(6,Math.max(2,P.dias+ +t.dataset.cnt));if(st.split==="custom")st.split="abc";st.plan=null;render();return}
   if(t.dataset.day!==undefined){editDay(+t.dataset.day);return}
   if(t.dataset.exo){exOptions(t.dataset.exo);return}
+  if(t.dataset.exd){exDetalhe(t.dataset.exd);return}
   if(t.dataset.meal!==undefined){editMeal(+t.dataset.meal);return}
   if(t.dataset.cup!==undefined){const i=+t.dataset.cup;st.water=(i+1===st.water)?i:i+1;render();salvarAgua();if(st.water===8)toast("Meta de água batida!");return}
   if(t.dataset.cheer!==undefined){if(!PAR){toast("Forme a dupla no Perfil para mandar incentivos");return}const txt=t.textContent;salvarReg("incentivo",{texto:txt}).then(ok=>{if(ok)toast(`Enviado para {{PAR}}: "${txt}"`)});return}
