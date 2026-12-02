@@ -168,6 +168,10 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .exd .anim{border-radius:20px;background:#16161C;border:1px solid var(--line);margin:10px 0 6px;overflow:hidden}
 .exd .anim svg{display:block;width:100%;height:auto}
 .exd .anim3d{aspect-ratio:5/4}
+.exd .ilu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}
+.exd .ilu figure{margin:0;border-radius:18px;background:#16161C;border:1px solid var(--line);padding:10px 8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.exd .ilu img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.exd .ilu figcaption{font-size:.72rem;color:var(--muted);margin-top:4px}
 .exd .leg{display:flex;gap:14px;font-size:.72rem;color:var(--muted);margin-bottom:12px}
 .exd .leg i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .exd .mus{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
@@ -1158,12 +1162,14 @@ function exDetalhe(name){
   const nm=k=>EXS.MNOME[k]||k;
   const fonteHtml=c=>`<details><summary>Fonte: ${esc(c.fonte.curta)} · ${c.como==="direto"?"o estudo fala deste exercício":"aplicado por semelhança de movimento"}</summary>
     <p>${esc(c.fonte.ref)}</p><p>${esc(c.fonte.resumo)}</p><p><a href="${c.fonte.url}" target="_blank" rel="noopener">Abrir o estudo</a></p></details>`;
-  const minha=APAR[name], cf=x.foto;
+  const minha=APAR[name], cf=x.foto; const il=EXS.ilustracao(x);
   const fotoHtml=minha?`<div class="foto"><img src="${minha.foto}" alt="Aparelho na academia"><div class="cred">Foto tirada por ${minha.dono===USER?.id?"você":"{{PAR}}"} na academia.</div></div>`
     :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" alt="${esc(x.ap)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
     :`<div class="foto"><div class="semfoto">Ainda não há foto livre deste aparelho. Tire uma na academia e ela fica salva aqui para vocês dois.</div></div>`;
   const d=sheet(`<div class="exd"><h4>${esc(name)}</h4><div class="small muted">${esc(x.m)} · ${sets(x.m)} · ${esc(x.ap)}</div>
-    <div class="anim anim3d" aria-label="Animação 3D da execução de ${esc(name)}"></div><div class="small muted" style="text-align:center;margin:-4px 0 8px">Arraste para girar o boneco</div>
+    ${il?`<div class="ilu"><figure><img src="${il.inicio}" alt="Início do movimento"><figcaption>Início</figcaption></figure><figure><img src="${il.fim}" alt="Fim do movimento"><figcaption>Fim</figcaption></figure></div>
+    <div class="cred" style="margin:-2px 0 10px">${il.igual?"":`Desenho de um exercício parecido (${esc(il.titulo)}). `}Ilustração: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-SA 4.0</a> · cores invertidas.</div>`
+    :`<div class="anim anim3d" aria-label="Animação 3D da execução de ${esc(name)}"></div><div class="small muted" style="text-align:center;margin:-4px 0 8px">Arraste para girar o boneco</div>`}
     <div class="leg"><span><i style="background:var(--him)"></i>músculo principal</span><span><i style="background:var(--her)"></i>auxiliar</span></div>
     <div class="lbl">Músculos trabalhados</div>
     <div class="mus">${x.mu[0].map(k=>`<span class="p">${esc(nm(k))}</span>`).join("")}${x.mu[1].map(k=>`<span class="s">${esc(nm(k))}</span>`).join("")}</div>
@@ -1173,9 +1179,9 @@ function exDetalhe(name){
     <label class="btn ghost" for="aparIn" style="display:block;text-align:center;margin-top:10px">${minha?"Trocar a foto do aparelho":"Fotografar o aparelho na academia"}<input type="file" id="aparIn" accept="image/*" capture="environment" hidden></label>
     <p class="small muted" style="margin-top:12px">Músculos: <a href="${EXS.FONTES.freedb.url}" target="_blank" rel="noopener">free-exercise-db</a> (domínio público). As regras de lesão não substituem a orientação de um médico ou fisioterapeuta.</p>
     <button class="btn ghost" id="exTroca">Trocar ou tirar este exercício</button><button class="btn ghost" data-close>Fechar</button></div>`);
-  const an=d.querySelector(".anim3d"), svg2d=()=>{an.innerHTML='<svg></svg>';EXS.animar(an.querySelector("svg"),x)};
+  const an=d.querySelector(".anim3d"); if(an){ const svg2d=()=>{an.innerHTML='<svg></svg>';EXS.animar(an.querySelector("svg"),x)};
   let gl=false; try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(_){}
-  if(gl) import("./exercicios3d.js").then(m=>m.montar(an,x)).catch(svg2d); else svg2d();
+  if(gl) import("./exercicios3d.js").then(m=>m.montar(an,x)).catch(svg2d); else svg2d(); }
   d.querySelector("#exTroca").onclick=()=>{d.remove();exOptions(name)};
   d.querySelector("#aparIn").onchange=async e=>{
     const f=await miniatura(e.target.files[0],720,.72); if(!f){toast("Não consegui ler essa foto.");return}
