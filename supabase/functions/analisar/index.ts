@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     if (r.status === 429) return json({ erro: "limite" }, 429);
     if (!r.ok) { const t = await r.text(); console.error("gemini", r.status, t); return json({ erro: "ia " + r.status + ": " + t.slice(0, 160) }, 502); }
     const out = await r.json();
-    const texto = out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+    const texto = out?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("") ?? "";
     try {
       const limpo = texto.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
       return json({ resultado: JSON.parse(limpo) });
