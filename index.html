@@ -156,6 +156,14 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .ex input{width:22px;height:22px;accent-color:var(--him);flex:none}
 .ex label,.ex .exn{flex:1;font-size:.88rem;text-align:left;color:var(--ink,#fff)} .ex label small,.ex .exn small{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}
 .ex .exn .aj{color:var(--warn)}
+.ex .exth,.libi .exth{flex:none;width:64px;height:52px;border-radius:12px;background:#16161C;border:1px solid var(--line);position:relative;overflow:hidden;padding:0}
+.exth svg{width:100%;height:100%;display:block}
+.exth span{position:absolute;right:3px;bottom:2px;font-size:.58rem;font-weight:700;color:var(--him);background:rgba(11,11,14,.8);border-radius:6px;padding:0 4px}
+.libi{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+.libi b{font-size:.88rem;font-weight:600;display:block} .libi small{color:var(--muted);font-size:.72rem}
+.libg{display:flex;gap:6px;overflow-x:auto;margin:6px 0 10px;padding-bottom:4px}
+.libg button{white-space:nowrap;font-size:.78rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+.libg button[aria-pressed=true]{background:var(--him);color:var(--bg);border-color:var(--him)}
 .exd .anim{border-radius:20px;background:#16161C;border:1px solid var(--line);margin:10px 0 6px;overflow:hidden}
 .exd .anim svg{display:block;width:100%;height:auto}
 .exd .leg{display:flex;gap:14px;font-size:.72rem;color:var(--muted);margin-bottom:12px}
@@ -521,6 +529,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
       <div class="sec"><h4 id="todayTitle">Hoje</h4><span class="pill him" id="todayMin">~45 min</span></div>
       <div class="glass card adapt" id="adapt" hidden></div>
       <div class="glass card" id="exList" style="padding:4px 14px"></div>
+      <button class="btn ghost" id="libBtn" data-act="biblioteca">Ver todos os exercícios e aparelhos</button>
       <button class="btn" id="finish">Concluir treino</button>
       </div>
     </div>
@@ -895,7 +904,7 @@ function render(){
   const af=avoidFlags();
   $("#adapt").hidden=!(af.length&&rem.length);
   $("#adapt").innerHTML=af.length&&rem.length?`<b>Adaptado para ${af.map(f=>FNAME[f]).join(" e ")}.</b> Tiramos ${rem.length>3?rem.slice(0,3).map(esc).join(", ")+" e outros":rem.length>1?rem.slice(0,-1).map(esc).join(", ")+" e "+esc(rem[rem.length-1]):esc(rem[0])}, que estudos apontam como risco. Toque num exercício para ver os ajustes e a fonte.`:"";
-  $("#exList").innerHTML=exs.length?exs.map((e,i)=>`<div class="ex"><input type="checkbox" id="ex${i}" ${st.done?'checked':''}><button class="exn" data-exd="${esc(e.n)}">${esc(e.n)}<small>${e.m} · ${sets(e.m)} · ${stars(e.e)}${ajustes(e.n).length?' · <span class="aj">com ajuste</span>':""}</small></button><button class="more" data-exo="${esc(e.n)}" aria-label="Opções de ${esc(e.n)}">⋯</button></div>`).join("")
+  $("#exList").innerHTML=exs.length?exs.map((e,i)=>`<div class="ex"><input type="checkbox" id="ex${i}" ${st.done?'checked':''}><button class="exth" data-exd="${esc(e.n)}" aria-label="Ver execução de ${esc(e.n)}">${EXS.miniatura(EXS.achar(e.n)||{})}<span>ver</span></button><button class="exn" data-exd="${esc(e.n)}">${esc(e.n)}<small>${e.m} · ${sets(e.m)} · ${stars(e.e)}${ajustes(e.n).length?' · <span class="aj">com ajuste</span>':""}</small></button><button class="more" data-exo="${esc(e.n)}" aria-label="Opções de ${esc(e.n)}">⋯</button></div>`).join("")
     :`<p class="muted small">Dia de descanso. Uma caminhada leve conta para os passos.</p>`;
   $("#finish").textContent=st.done?"Treino concluído":"Concluir treino";
   // feed
@@ -1170,6 +1179,16 @@ function exDetalhe(name){
     if(error){toast("Não salvou a foto. Confira a internet e tente de novo.");return}
     APAR[name]={foto:f,dono:data.dono,id:data.id}; d.remove(); exDetalhe(name); toast("Foto do aparelho salva para vocês dois");
   };
+}
+
+function biblioteca(grupo){
+  grupo=grupo||Object.keys(LIB)[0];
+  const d=sheet(`<h4>Exercícios e aparelhos</h4><div class="small muted">Toque em um exercício para ver a animação, os músculos, a foto do aparelho e os cuidados.</div>
+    <div class="libg">${Object.keys(LIB).map(g=>`<button data-g="${g}" aria-pressed="${g===grupo}">${g}</button>`).join("")}</div>
+    <div>${LIB[grupo].map(x=>{const ev=blocked(x), aj=ajustes(x.n).length;return `<button class="libi" data-n="${esc(x.n)}"><span class="exth">${EXS.miniatura(EXS.achar(x.n)||{})}</span><span><b>${esc(x.n)}</b><small>${esc(x.ap||"")}${ev?' · <span style="color:var(--her)">evitar pela sua lesão</span>':aj?' · <span style="color:var(--warn)">com ajuste</span>':""}</small></span></button>`}).join("")}</div>
+    <button class="btn ghost" data-close>Fechar</button>`);
+  d.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{d.remove();biblioteca(b.dataset.g)});
+  d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{d.remove();exDetalhe(b.dataset.n)});
 }
 
 /* ---------- notificação de exemplo ---------- */
@@ -1787,6 +1806,7 @@ document.addEventListener("click",e=>{
     if(j==="login"){}else if(j==="corrida"){st.tab="run";render();go("treinar")}else if(j==="ob")onboarding();else if(j==="foto"){go("comer");photoPicker()}else if(j==="audio"){go("comer");audioFlow()}else go(j);
     if(window.innerWidth<880)phone.scrollIntoView({behavior:"smooth"});return}
   if(t.dataset.go){closeSheets();go(t.dataset.go);return}
+  if(t.dataset.act==="biblioteca"){biblioteca();return}
   if(t.dataset.act==="audio"){audioFlow();return}
   if(t.dataset.act==="health"){healthFlow();return}
   if(t.dataset.act==="runAdd"){runAdd("corrida");return}

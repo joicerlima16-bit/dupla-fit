@@ -471,11 +471,15 @@ const CSS=`.exanim .bo{stroke:#ECECF2;fill:none;stroke-linecap:round}
 .exanim .cb{stroke:#7A7A88;stroke-width:1.2;stroke-dasharray:3 3;fill:none}
 .exanim .pl{stroke:#B9B9C6;stroke-width:2.2;fill:#16161C}`;
 
+function css(){if(!document.getElementById("exanim-css")){const st=document.createElement("style");st.id="exanim-css";st.textContent=CSS;document.head.appendChild(st)}}
+/* quadro parado do meio do movimento, para a lista */
+function miniatura(ex){const def=AN[ex.an]; if(!def) return ""; css();
+  return `<svg class="exanim" viewBox="0 0 200 160" aria-hidden="true">${frame(def,.25,ex.mu[0],ex.mu[1])}</svg>`}
 /* liga a animação num <svg>; devolve função para parar */
 function animar(svg,ex){
   const def=AN[ex.an]; if(!def){svg.innerHTML="";return ()=>{}}
   svg.setAttribute("viewBox","0 0 200 160"); svg.classList.add("exanim");
-  if(!document.getElementById("exanim-css")){const st=document.createElement("style");st.id="exanim-css";st.textContent=CSS;document.head.appendChild(st)}
+  css();
   const prim=ex.mu[0], sec=ex.mu[1], dur=(def.walk?1.6:def.hold?4:2.8)*1000;
   const reduz=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let raf=0, t0=performance.now(), vivo=true;
@@ -492,5 +496,5 @@ const fotoUrl=(f,w=640)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+
 const fotoPagina=f=>"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(f.replace(/ /g,"_"));
 const LIC={"CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY-SA 2.0":"https://creativecommons.org/licenses/by-sa/2.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/","CC0":"https://creativecommons.org/publicdomain/zero/1.0/"};
 
-window.EXERCICIOS={LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
+window.EXERCICIOS={miniatura,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
 })();
