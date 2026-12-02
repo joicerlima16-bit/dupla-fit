@@ -7,7 +7,8 @@ const SUPA_URL = Deno.env.get("SUPABASE_URL")!;
 function chaveServidor(): string {
   const legado = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (legado) return legado;
-  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); return k.default ?? Object.values(k)[0] as string; } catch { return Deno.env.get("SUPABASE_ANON_KEY") ?? ""; }
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); const v = k.default ?? Object.values(k)[0]; if (v) return v as string; } catch { /* segue */ }
+  return Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 }
 const SERVICE_KEY = chaveServidor();
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";

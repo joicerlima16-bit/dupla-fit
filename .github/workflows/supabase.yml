@@ -29,9 +29,12 @@ jobs:
             exit 1
           fi
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
+      - name: Instalar Supabase CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/cli" && cd "$RUNNER_TEMP/cli"
+          npm init -y >/dev/null && npm install supabase@latest --no-audit --no-fund
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+          ./node_modules/.bin/supabase --version
 
       - name: Ligar ao projeto
         run: supabase link --project-ref "$PROJECT_REF"
