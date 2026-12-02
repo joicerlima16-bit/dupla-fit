@@ -41,3 +41,4 @@ O GitHub Actions (`.github/workflows/supabase.yml`) aplica tudo sozinho a cada m
 
 - `exercicios3d.js`: animação 3D de cada exercício (boneco próprio feito com three.js 0.170, licença MIT em `vendor/three-LICENSE.txt`), músculos trabalhados em neon, arraste para girar. Se o aparelho não tiver WebGL, cai na animação 2D de `exercicios.js`.
 - `ex3d/`: miniaturas 3D geradas a partir do mesmo boneco.
+- `ilustracoes/`: desenhos de início e fim de cada exercício (Everkinetic, CC BY-SA 4.0, cores invertidas; ver `ilustracoes/LEIA-ME.md`). Exercícios sem desenho livre (pranchas e cardio) usam a animação 3D.
