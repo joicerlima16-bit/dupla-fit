@@ -13,8 +13,10 @@ function chaveServidor(): string {
 }
 const db = createClient(SUPA_URL, chaveServidor(), { auth: { persistSession: false } });
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-// Mesma ordem da função "analisar": se um modelo sumiu (404) ou está lotado (503/500), tenta o próximo.
-const MODELOS = [...new Set([Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"])];
+// Para o chat, velocidade importa: o modelo leve vem primeiro. Um modelo que respondeu "lotado"
+// (503/500) fica de lado por 10 minutos; um que sumiu (404), por um dia.
+const MODELOS = [...new Set([Deno.env.get("GEMINI_CHAT_MODEL") || "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"])];
+const lotadoAte = new Map<string, number>();
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -72,22 +74,65 @@ Deno.serve(async (req) => {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: `${REGRAS}\n\nHoje é ${hoje}.\nResumo da pessoa (dados do app):\n${contexto || "sem dados"}` }] },
     contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 2048 },
+    generationConfig: { temperature: 0.6, maxOutputTokens: 1024 },
   });
 
+  // Resposta em pedaços (streaming): o texto vai aparecendo no app enquanto a IA escreve.
   let ultimo = 0;
-  for (const modelo of MODELOS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body,
+  const agora = Date.now();
+  const ordem = [...MODELOS.filter((m) => (lotadoAte.get(m) ?? 0) < agora), ...MODELOS.filter((m) => (lotadoAte.get(m) ?? 0) >= agora)];
+  for (const modelo of ordem) {
+    const ctl = new AbortController();
+    const espera = setTimeout(() => ctl.abort(), 12000); // sem começar a responder em 12 s, tenta o próximo
+    let r: Response;
+    const t0 = Date.now();
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:streamGenerateContent?alt=sse`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body, signal: ctl.signal,
+      });
+    } catch (e) {
+      clearTimeout(espera); console.warn("gemini", modelo, "sem resposta", String(e)); ultimo = 504;
+      lotadoAte.set(modelo, Date.now() + 5 * 60e3); continue;
+    }
+    if (r.status === 404 || r.status === 503 || r.status === 500) {
+      clearTimeout(espera); console.warn("gemini", modelo, r.status, Date.now() - t0, "ms"); ultimo = r.status;
+      lotadoAte.set(modelo, Date.now() + (r.status === 404 ? 24 * 60 : 10) * 60e3); continue;
+    }
+    if (r.status === 429) { clearTimeout(espera); return json({ erro: "limite" }, 429); }
+    if (!r.ok || !r.body) { clearTimeout(espera); const t = await r.text(); console.error("gemini", r.status, t.slice(0, 300)); return json({ erro: "ia " + r.status }, 502); }
+    console.log("conversar", modelo, "começou em", Date.now() - t0, "ms");
+
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const leitor = r.body.getReader();
+    const saida = new ReadableStream({
+      async start(c) {
+        let buf = "", algum = false;
+        try {
+          while (true) {
+            const { done, value } = await leitor.read();
+            if (done) break;
+            clearTimeout(espera);
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf("\n")) >= 0) {
+              const linha = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+              if (!linha.startsWith("data:")) continue;
+              try {
+                const j = JSON.parse(linha.slice(5));
+                const t = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
+                if (t) { algum = true; c.enqueue(enc.encode(t)); }
+              } catch { /* pedaço incompleto */ }
+            }
+          }
+          if (!algum) c.enqueue(enc.encode("Não consegui responder agora. Pode perguntar de novo?"));
+          console.log("conversar", modelo, "terminou em", Date.now() - t0, "ms");
+        } catch (e) {
+          console.warn("conversar", modelo, "cortou", String(e));
+          if (!algum) c.enqueue(enc.encode("A IA demorou demais. Pode perguntar de novo?"));
+        } finally { clearTimeout(espera); c.close(); }
+      },
     });
-    if (r.status === 404 || r.status === 503 || r.status === 500) { console.warn("gemini", modelo, r.status); ultimo = r.status; continue; }
-    if (r.status === 429) return json({ erro: "limite" }, 429);
-    if (!r.ok) { const t = await r.text(); console.error("gemini", r.status, t); return json({ erro: "ia " + r.status }, 502); }
-    const out = await r.json();
-    const texto = (out?.candidates?.[0]?.content?.parts ?? [])
-      .filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("").trim();
-    if (!texto) return json({ erro: "vazia" }, 502);
-    return json({ resposta: texto });
+    return new Response(saida, { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Modelo": modelo } });
   }
-  return json({ erro: ultimo === 503 ? "ocupada" : "modelo " + ultimo }, 502);
+  return json({ erro: ultimo === 503 || ultimo === 504 ? "ocupada" : "modelo " + ultimo }, 502);
 });
