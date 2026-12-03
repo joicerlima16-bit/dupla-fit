@@ -64,6 +64,8 @@ jobs:
           curl -sS -i "https://$PROJECT_REF.supabase.co/functions/v1/avisos?chave" -H "apikey: $SUPA_KEY" | head -c 1500; echo
           echo "--- analisar (sem login, deve recusar)"
           curl -sS -i -X POST "https://$PROJECT_REF.supabase.co/functions/v1/analisar" -H "apikey: $SUPA_KEY" -H "content-type: application/json" -d '{"prompt":"teste"}' | head -c 800; echo
+          echo "--- conversar (sem login, deve recusar)"
+          curl -sS -i -X POST "https://$PROJECT_REF.supabase.co/functions/v1/conversar" -H "apikey: $SUPA_KEY" -H "content-type: application/json" -d '{"mensagens":[{"papel":"eu","texto":"oi"}]}' | head -c 600; echo
           echo "--- analisar GET (ia ligada?)"
           curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/analisar" -H "apikey: $SUPA_KEY"; echo
 

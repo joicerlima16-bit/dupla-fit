@@ -7,3 +7,7 @@ verify_jwt = false
 [functions.analisar]
 # confere o login dentro da própria função
 verify_jwt = false
+
+[functions.conversar]
+# confere o login dentro da própria função
+verify_jwt = false
