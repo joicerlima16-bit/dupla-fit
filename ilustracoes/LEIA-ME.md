@@ -8,4 +8,4 @@ Alterações feitas aqui: cores invertidas (traço claro em fundo transparente),
 Estas versões alteradas seguem sob a mesma licença CC BY-SA 4.0.
 `*-1.webp` = início do movimento, `*-2.webp` = fim do movimento.
 
-`*-anim.webp` = 6 quadros lado a lado, gerados a partir do início e do fim articulando o desenho pelos ombros, cotovelos, quadris e joelhos (obra derivada, também CC BY-SA 4.0).
+`*-0.webp` = só o que é igual no início e no fim (parte parada do desenho), para a transição não deixar o corpo "fantasma" (obra derivada, também CC BY-SA 4.0).
