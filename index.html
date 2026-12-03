@@ -175,6 +175,12 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .iluA .fase b{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:600}
 .iluA .fase .a{animation:iluA 2.6s ease-in-out infinite}.iluA .fase .b{animation:iluF2 2.6s ease-in-out infinite}
 .ilut{position:absolute;inset:0}
+.sprw{position:absolute;inset:6%;display:flex;align-items:center;justify-content:center;container-type:size}
+.ilut .sprw,.exth .sprw{inset:4%}
+.spr{position:relative;display:block;overflow:hidden;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--ar)))}
+.spr img{position:absolute;left:0;top:0;height:100%;width:600%;max-width:none;object-fit:fill;animation:sprA 2.2s infinite;animation-timing-function:steps(1,end)}
+@keyframes sprA{0.000%{transform:translateX(-0.0000%)}8.333%{transform:translateX(-0.0000%)}16.667%{transform:translateX(-16.6667%)}25.000%{transform:translateX(-33.3333%)}33.333%{transform:translateX(-50.0000%)}41.667%{transform:translateX(-66.6667%)}50.000%{transform:translateX(-83.3333%)}58.333%{transform:translateX(-83.3333%)}66.667%{transform:translateX(-66.6667%)}75.000%{transform:translateX(-50.0000%)}83.333%{transform:translateX(-33.3333%)}91.667%{transform:translateX(-16.6667%)}100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.spr img{animation:none}}
 @keyframes iluF{0%,40%{opacity:0}48%,90%{opacity:1}98%,100%{opacity:0}}
 @keyframes iluA{0%,40%,98%,100%{color:var(--him);border-color:var(--him)}48%,90%{color:var(--muted);border-color:var(--line)}}
 @keyframes iluF2{0%,40%,98%,100%{color:var(--muted);border-color:var(--line)}48%,90%{color:var(--him);border-color:var(--him)}}
@@ -1226,7 +1232,7 @@ function exDetalhe(name){
     :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" alt="${esc(x.ap)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
     :`<div class="foto"><div class="semfoto">Ainda não há foto livre deste aparelho. Tire uma na academia e ela fica salva aqui para vocês dois.</div></div>`;
   const d=sheet(`<div class="exd"><h4>${esc(name)}</h4><div class="small muted">${esc(x.m)} · ${sets(x.m)} · ${esc(x.ap)}</div>
-    ${il?`<div class="iluA" role="img" aria-label="Animação da execução de ${esc(name)}"><img src="${il.inicio}" alt=""><img class="f2" src="${il.fim}" alt=""><span class="fase"><b class="a">início</b><b class="b">fim</b></span></div>
+    ${il?`<div class="iluA" role="img" aria-label="Animação da execução de ${esc(name)}">${il.anim?EXS.sprite(il):`<img src="${il.inicio}" alt=""><img class="f2" src="${il.fim}" alt=""><span class="fase"><b class="a">início</b><b class="b">fim</b></span>`}</div>
     <div class="cred" style="margin:-2px 0 10px">${il.igual?"":`Desenho de um exercício parecido (${esc(il.titulo)}). `}Ilustração: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-SA 4.0</a> · cores invertidas.</div>`
     :`<div class="anim anim3d" aria-label="Animação 3D da execução de ${esc(name)}"></div><div class="small muted" style="text-align:center;margin:-4px 0 8px">Arraste para girar o boneco</div>`}
     <div class="leg"><span><i style="background:var(--him)"></i>músculo principal</span><span><i style="background:var(--her)"></i>auxiliar</span></div>
