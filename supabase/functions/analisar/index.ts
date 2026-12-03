@@ -13,7 +13,9 @@ function chaveServidor(): string {
 const SERVICE_KEY = chaveServidor();
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 // Modelos tentados em ordem: se um sumiu (404) ou está lotado (503/500), passa para o próximo.
+// Um modelo que respondeu "lotado" fica de lado por 10 minutos, para a foto não esperar à toa.
 const MODELOS = [...new Set([Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"])];
+const lotadoAte = new Map<string, number>();
 const db = createClient(SUPA_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -47,21 +49,29 @@ Deno.serve(async (req) => {
   const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
 
   let ultimo = 0;
-  for (const modelo of MODELOS) {
+  const agora = Date.now();
+  const ordem = [...MODELOS.filter((m) => (lotadoAte.get(m) ?? 0) < agora), ...MODELOS.filter((m) => (lotadoAte.get(m) ?? 0) >= agora)];
+  for (const modelo of ordem) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
       method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body,
     });
-    if (r.status === 404 || r.status === 503 || r.status === 500) { console.warn("gemini", modelo, r.status); ultimo = r.status; continue; }
+    if (r.status === 404 || r.status === 503 || r.status === 500) {
+      console.warn("gemini", modelo, r.status); ultimo = r.status;
+      lotadoAte.set(modelo, Date.now() + (r.status === 404 ? 24 * 60 : 10) * 60e3);
+      continue;
+    }
     if (r.status === 429) return json({ erro: "limite" }, 429);
     if (!r.ok) { const t = await r.text(); console.error("gemini", r.status, t); return json({ erro: "ia " + r.status + ": " + t.slice(0, 160) }, 502); }
     const out = await r.json();
     const texto = out?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("") ?? "";
     try {
       const limpo = texto.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
-      return json({ resultado: JSON.parse(limpo) });
+      const resultado = JSON.parse(limpo);
+      console.log("ok", modelo, imagem ? "foto" : "texto", Array.isArray(resultado?.itens) ? resultado.itens.length + " itens" : "");
+      return json({ resultado, modelo });
     } catch {
-      return json({ erro: "formato" }, 502);
+      console.warn("gemini formato", modelo, texto.slice(0, 200)); ultimo = 422; continue;
     }
   }
-  return json({ erro: ultimo === 503 ? "IA ocupada, tente de novo" : "modelo " + ultimo }, 502);
+  return json({ erro: ultimo === 503 ? "IA ocupada, tente de novo" : ultimo === 422 ? "formato" : "modelo " + ultimo }, 502);
 });

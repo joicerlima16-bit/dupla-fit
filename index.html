@@ -1040,7 +1040,10 @@ async function analyze(d,{kind,file,text,imgUrl}){
   } else if(USER&&IA_SERV!==false){
     try{
       const img=file?await miniatura(file,1024,.8):null;
-      const {data:res,error}=await sb.functions.invoke("analisar",{body:{prompt:prompt(kind,text),imagem:img?img.split(",")[1]:null}});
+      await sb.auth.getSession(); // renova o login se ele venceu com o app parado em segundo plano
+      const corpo={body:{prompt:prompt(kind,text),imagem:img?img.split(",")[1]:null}};
+      let {data:res,error}=await sb.functions.invoke("analisar",corpo);
+      if(error&&error.context&&error.context.status===401){await sb.auth.refreshSession();({data:res,error}=await sb.functions.invoke("analisar",corpo))}
       if(!error&&res&&res.resultado){data=res.resultado;IA_SERV=true}
       else{
         let cod=res&&res.erro; try{if(error&&error.context&&error.context.json)cod=(await error.context.json()).erro}catch(e){}
