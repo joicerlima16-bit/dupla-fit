@@ -25,9 +25,9 @@ jobs:
                   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                   --data-urlencode "sql=$1" --data-urlencode "iso_timestamp_start=$INI" --data-urlencode "iso_timestamp_end=$FIM"; }
           echo "--- fontes"
-          q "SELECT source_name, count(*) AS n FROM logs GROUP BY source_name" | head -c 2000; echo
+          q "SELECT source, count(*) AS n FROM logs GROUP BY source" | head -c 2000; echo
           echo "--- analisar"
-          q "SELECT timestamp, source_name, event_message FROM logs WHERE event_message LIKE '%analisar%' OR source_name LIKE '%function%' ORDER BY timestamp DESC LIMIT 80" | head -c 12000; echo
+          q "SELECT timestamp, source, event_message FROM logs WHERE event_message LIKE '%analisar%' OR source LIKE '%function%' ORDER BY timestamp DESC LIMIT 80" | head -c 12000; echo
 
       - name: Foto de teste no Gemini
         run: node .github/scripts/teste-foto.mjs
