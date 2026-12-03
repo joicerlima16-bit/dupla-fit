@@ -94,11 +94,11 @@ Deno.serve(async (req) => {
       clearTimeout(espera); console.warn("gemini", modelo, "sem resposta", String(e)); ultimo = 504;
       lotadoAte.set(modelo, Date.now() + 5 * 60e3); continue;
     }
-    if (r.status === 404 || r.status === 503 || r.status === 500) {
+    // 429 = cota daquele modelo acabou (cada modelo tem a sua): tenta o próximo também
+    if (r.status === 404 || r.status === 503 || r.status === 500 || r.status === 429) {
       clearTimeout(espera); console.warn("gemini", modelo, r.status, Date.now() - t0, "ms"); ultimo = r.status;
       lotadoAte.set(modelo, Date.now() + (r.status === 404 ? 24 * 60 : 10) * 60e3); continue;
     }
-    if (r.status === 429) { clearTimeout(espera); return json({ erro: "limite" }, 429); }
     if (!r.ok || !r.body) { clearTimeout(espera); const t = await r.text(); console.error("gemini", r.status, t.slice(0, 300)); return json({ erro: "ia " + r.status }, 502); }
     console.log("conversar", modelo, "começou em", Date.now() - t0, "ms");
 
@@ -134,5 +134,6 @@ Deno.serve(async (req) => {
     });
     return new Response(saida, { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Modelo": modelo } });
   }
+  if (ultimo === 429) return json({ erro: "limite" }, 429);
   return json({ erro: ultimo === 503 || ultimo === 504 ? "ocupada" : "modelo " + ultimo }, 502);
 });
