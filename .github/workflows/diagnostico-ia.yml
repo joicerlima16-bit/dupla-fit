@@ -25,9 +25,9 @@ jobs:
                   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                   --data-urlencode "sql=$1" --data-urlencode "iso_timestamp_start=$INI" --data-urlencode "iso_timestamp_end=$FIM"; }
           echo "--- chamadas (status e tempo)"
-          q "select datetime(timestamp) as quando, event_message, r.status_code, m.execution_time_ms from function_edge_logs cross join unnest(metadata) as m cross join unnest(m.response) as r where event_message like '%analisar%' order by timestamp desc limit 40" | jq -c '.result[]?, .error?' 
+          q "select datetime(timestamp) as quando, event_message, r.status_code, m.execution_time_ms from function_edge_logs cross join unnest(metadata) as m cross join unnest(m.response) as r order by timestamp desc limit 60" | head -c 6000; echo
           echo "--- mensagens da função"
-          q "select datetime(timestamp) as quando, event_message, m.level, m.function_id from function_logs cross join unnest(metadata) as m order by timestamp desc limit 60" | jq -c '.result[]?, .error?'
+          q "select datetime(timestamp) as quando, event_message, m.level, m.function_id from function_logs cross join unnest(metadata) as m order by timestamp desc limit 60" | head -c 6000; echo
 
       - name: Foto de teste no Gemini
         run: node .github/scripts/teste-foto.mjs
