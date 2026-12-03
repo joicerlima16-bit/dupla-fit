@@ -29,5 +29,14 @@ jobs:
           echo "--- analisar"
           q "SELECT timestamp, source, event_message FROM logs WHERE event_message LIKE '%analisar%' AND event_message NOT LIKE 'GET%' AND event_message NOT LIKE 'OPTIONS%' ORDER BY timestamp DESC LIMIT 80" | head -c 12000; echo
 
+      - name: Registros da função conversar (chat)
+        run: |
+          FIM=$(date -u +%Y-%m-%dT%H:%M:%SZ); INI=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)
+          q() { curl -sS -G "https://api.supabase.com/v1/projects/$PROJECT_REF/analytics/endpoints/logs" \
+                  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+                  --data-urlencode "sql=$1" --data-urlencode "iso_timestamp_start=$INI" --data-urlencode "iso_timestamp_end=$FIM"; }
+          echo "--- conversar"
+          q "SELECT timestamp, source, event_message FROM logs WHERE (event_message LIKE '%conversar%' OR event_message LIKE '%gemini%' OR event_message LIKE '%timeout%' OR event_message LIKE '%wall%') AND event_message NOT LIKE 'OPTIONS%' ORDER BY timestamp DESC LIMIT 60" | head -c 12000; echo
+
       - name: Foto de teste no Gemini
         run: node .github/scripts/teste-foto.mjs

@@ -82,10 +82,11 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .pair .heart{width:20px;height:20px;border-radius:50%;background:#08080A;display:grid;place-items:center;margin:0 -6px;z-index:1;font-size:.7rem;color:var(--her);align-self:center}
 
 /* nav com botão central */
-.nav{position:absolute;left:12px;right:12px;bottom:14px;z-index:5;display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr 1fr;align-items:center;height:68px;border-radius:34px;padding:0 6px}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;align-items:center;height:66px;border-radius:33px;padding:0 6px}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;color:var(--muted);font-weight:600}
 .nav button svg{width:22px;height:22px}
-.nav button[aria-current="true"]{color:var(--him)}
+.nav button{height:54px;border-radius:24px;justify-content:center;transition:background .2s,color .2s}
+.nav button[aria-current="true"]{color:var(--him);background:rgba(198,244,50,.12)}
 .nav .plus{width:60px;height:60px;border-radius:50%;margin:-26px auto 0;background:linear-gradient(140deg,var(--him),var(--him2));color:#101010;font-size:2rem;font-weight:500;line-height:1;
   box-shadow:0 10px 26px -6px rgba(198,244,50,.6),inset 0 2px 0 rgba(255,255,255,.6);justify-content:center}
 
@@ -442,7 +443,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .chat-lista::-webkit-scrollbar{display:none}
 .bal{max-width:86%;padding:10px 13px;border-radius:20px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
 .bal.eu{align-self:flex-end;background:linear-gradient(140deg,var(--her),var(--her2));color:#fff;border-bottom-right-radius:6px}
-.bal.ia{align-self:flex-start;border-bottom-left-radius:6px;padding:11px 14px}
+.bal.ia{align-self:flex-start;border-bottom-left-radius:6px;padding:11px 14px;background:#1B1B21;border:1px solid rgba(255,255,255,.10)}
 .bal.ia ul{margin:4px 0;padding-left:18px} .bal.ia li{margin:2px 0}
 .bal.ia b{color:var(--him)}
 .bal.erro{align-self:flex-start;background:rgba(255,94,126,.12);color:var(--her);font-size:.84rem}
@@ -452,7 +453,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .chat-vazio .boas .ic .ico{width:22px;height:22px}
 .chat-vazio p{margin:0;font-size:.88rem;color:var(--muted)} .chat-vazio p b{color:var(--ink)}
 .sugs{display:grid;gap:8px}
-.sugs button{text-align:left;font-size:.84rem;padding:11px 14px;border-radius:16px;font-weight:600}
+.sugs button{text-align:left;font-size:.84rem;padding:11px 14px;border-radius:16px;font-weight:600;background:#17171C;border:1px solid rgba(255,255,255,.10)}
 .chat-barra{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px;border-radius:26px}
 .chat-barra textarea{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;resize:none;padding:8px 6px;max-height:120px;line-height:1.35}
 .chat-barra textarea::placeholder{color:var(--muted)}
@@ -470,7 +471,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 @media (prefers-reduced-motion:reduce){.digitando i{animation:none}}
 /* com o teclado aberto, a barra de navegação some e o chat sobe junto */
 .phone.teclado .nav{display:none}
-.phone.teclado #s-chat{padding-bottom:calc(10px + var(--kb,0px))}
+.phone.teclado #s-chat{padding-bottom:10px}
 /* Archivo larga nos títulos: peso mínimo 600 onde não há peso definido (a Unbounded antiga só tinha 500/700) */
 .num,.h,.wday .dn,.act .v,.auth .logo{font-weight:600}
 </style>
@@ -639,7 +640,6 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
     <nav class="nav glass" aria-label="Telas">
       <button data-go="hoje" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
       <button data-go="comer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Comer</button>
-      <button class="plus" data-act="plus" aria-label="Registrar">+</button>
       <button data-go="treinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinar</button>
       <button data-go="dupla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Dupla</button>
       <button data-go="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6"/></svg>Chat</button>
@@ -2027,12 +2027,12 @@ function chatDesenhar(){
   $("#chatNovo").hidden=!CHAT.msgs.length;
   if(!CHAT.msgs.length&&!CHAT.ocupado){
     box.innerHTML=`<div class="chat-vazio"><div class="boas"><span class="ic">${I.chat}</span><p><b>Oi, ${esc(NOMES.EU)}!</b> Pergunte sobre o que comer, quanto treinar ou como encaixar um doce no dia. Eu vejo sua meta e o que você já registrou hoje.</p></div>
-      <div class="sugs">${SUGS.map(s=>`<button class="glass" data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
+      <div class="sugs">${SUGS.map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
     box.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>chatEnviar(b.dataset.sug));
     return;
   }
-  box.innerHTML=CHAT.msgs.map(m=>m.papel==="eu"?`<div class="bal eu">${esc(m.texto).replace(/\n/g,"<br>")}</div>`:`<div class="bal ia glass">${chatFormata(m.texto)}</div>`).join("")
-    +(CHAT.ocupado?`<div class="bal ia glass"><div class="digitando" aria-label="A IA está escrevendo"><i></i><i></i><i></i></div></div>`:"")
+  box.innerHTML=CHAT.msgs.map(m=>m.papel==="eu"?`<div class="bal eu">${esc(m.texto).replace(/\n/g,"<br>")}</div>`:`<div class="bal ia">${chatFormata(m.texto)}</div>`).join("")
+    +(CHAT.ocupado?`<div class="bal ia"><div class="digitando" aria-label="A IA está escrevendo"><i></i><i></i><i></i></div></div>`:"")
     +(CHAT.erro?`<div class="bal erro">${esc(CHAT.erro)} <button class="chat-novo" id="chatDeNovo">Tentar de novo</button></div>`:"");
   const dn=box.querySelector("#chatDeNovo"); if(dn) dn.onclick=()=>chatPedir();
   box.scrollTop=box.scrollHeight;
@@ -2047,35 +2047,56 @@ async function chatEnviar(texto){
 async function chatPedir(){
   if(CHAT.ocupado) return;
   CHAT.erro=""; CHAT.ocupado=true; $("#chatEnviar").disabled=true; chatDesenhar();
-  let resp="", erro="";
+  let erro="", resp={papel:"ia",texto:""};
+  const ctl=new AbortController(); let limite=setTimeout(()=>ctl.abort(),30000);
   try{
-    if(!USER) erro="Entre na sua conta para usar o chat.";
+    const sessao=USER&&(await sb.auth.getSession()).data.session;
+    if(!sessao) erro="Entre na sua conta para usar o chat.";
     else{
-      const {data,error}=await sb.functions.invoke("conversar",{body:{mensagens:CHAT.msgs.slice(-20),contexto:contextoChat()}});
-      if(!error&&data&&data.resposta) resp=String(data.resposta);
-      else{
-        let cod=data&&data.erro; try{if(error&&error.context&&error.context.json)cod=(await error.context.json()).erro}catch(e){}
-        erro=cod==="limite"?"A IA recebeu perguntas demais agora. Espere alguns minutos.":cod==="sem_chave"?"A IA ainda não está ligada no servidor.":cod==="ocupada"?"A IA está ocupada agora.":"Não consegui falar com a IA agora"+(cod?` (${cod})`:"")+".";
+      const r=await fetch(FUNC+"conversar",{method:"POST",signal:ctl.signal,headers:{apikey:SUPA_KEY,Authorization:"Bearer "+sessao.access_token,"Content-Type":"application/json"},
+        body:JSON.stringify({mensagens:CHAT.msgs.slice(-20),contexto:contextoChat()})});
+      if(!r.ok||(r.headers.get("content-type")||"").includes("json")){
+        const j=await r.json().catch(()=>({})); const cod=j&&j.erro;
+        erro=cod==="limite"?"A IA recebeu perguntas demais agora. Espere alguns minutos.":cod==="sem_chave"?"A IA ainda não está ligada no servidor.":cod==="ocupada"?"A IA está lotada agora. Tente de novo em instantes.":"Não consegui falar com a IA agora"+(cod?` (${cod})`:"")+".";
+      }else{
+        /* o texto vai aparecendo enquanto a IA escreve */
+        const leitor=r.body.getReader(), dec=new TextDecoder();
+        CHAT.msgs.push(resp);
+        while(true){
+          const {done,value}=await leitor.read(); if(done) break;
+          clearTimeout(limite); limite=setTimeout(()=>ctl.abort(),20000);
+          resp.texto+=dec.decode(value,{stream:true});
+          if(CHAT.ocupado){CHAT.ocupado=false;chatDesenhar()} else chatAtualizaUltima(resp.texto);
+        }
+        resp.texto=resp.texto.trim().slice(0,6000);
+        if(!resp.texto){CHAT.msgs.pop();erro="A IA não respondeu. Tente de novo."}
       }
     }
-  }catch(e){erro="Sem conexão com a IA. Confira a internet."}
+  }catch(e){
+    erro=e&&e.name==="AbortError"?"A IA demorou demais. Tente de novo.":"Sem conexão com a IA. Confira a internet.";
+    if(resp.texto) {resp.texto+=" …";erro=""}
+    else {const k=CHAT.msgs.indexOf(resp); if(k>=0) CHAT.msgs.splice(k,1)}
+  }
+  clearTimeout(limite);
   CHAT.ocupado=false; $("#chatEnviar").disabled=false;
-  if(resp){CHAT.msgs.push({papel:"ia",texto:resp.slice(0,6000)});chatGuardar()} else CHAT.erro=erro;
+  if(erro) CHAT.erro=erro; chatGuardar();
   chatDesenhar();
 }
+function chatAtualizaUltima(t){const l=$("#chatLista"),b=l&&l.querySelector(".bal.ia:last-of-type");if(!b)return chatDesenhar();const fim=l.scrollHeight-l.scrollTop-l.clientHeight<60;b.innerHTML=chatFormata(t);if(fim)l.scrollTop=l.scrollHeight}
 function chatAltura(){const t=$("#chatIn");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px"}
 $("#chatForm").addEventListener("submit",e=>{e.preventDefault();chatEnviar($("#chatIn").value)});
 $("#chatIn").addEventListener("input",chatAltura);
 $("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();chatEnviar(e.target.value)}});
 $("#chatMic").addEventListener("click",()=>{if(!dict)return;if(dict.active())dict.stop();else dict.start().catch(e=>toast(e&&e.code==="not_granted"?"Microfone não permitido. Use o teclado.":"Não deu para gravar agora."))});
 $("#chatNovo").addEventListener("click",()=>{CHAT.msgs=[];CHAT.erro="";chatGuardar();chatDesenhar()});
-/* teclado do iPhone: esconde a barra de navegação e sobe a caixa de texto */
+/* teclado do iPhone: o app encolhe para a área que sobra acima do teclado; ao fechar, volta ao normal */
 {const vv=window.visualViewport;
-  const ajusta=()=>{const foco=document.activeElement&&document.activeElement.id==="chatIn";const kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
-    phone.classList.toggle("teclado",foco);phone.style.setProperty("--kb",(foco?kb:0)+"px");if(foco){const l=$("#chatLista");l.scrollTop=l.scrollHeight}};
-  $("#chatIn").addEventListener("focus",()=>setTimeout(ajusta,50));$("#chatIn").addEventListener("blur",()=>setTimeout(ajusta,50));
+  const ajusta=()=>{const foco=document.activeElement&&document.activeElement.id==="chatIn";
+    phone.classList.toggle("teclado",foco);
+    if(foco&&vv&&vv.height<window.innerHeight-80){phone.style.height=vv.height+"px";phone.style.top=vv.offsetTop+"px";const l=$("#chatLista");l.scrollTop=l.scrollHeight}
+    else{phone.style.height="";phone.style.top="";if(!foco)window.scrollTo(0,0)}};
+  $("#chatIn").addEventListener("focus",()=>setTimeout(ajusta,60));$("#chatIn").addEventListener("blur",()=>setTimeout(ajusta,60));
   if(vv){vv.addEventListener("resize",ajusta);vv.addEventListener("scroll",ajusta)}}
-
 iniciar();
 })();
 </script>
