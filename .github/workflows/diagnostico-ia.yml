@@ -27,7 +27,7 @@ jobs:
           echo "--- fontes"
           q "SELECT source, count(*) AS n FROM logs GROUP BY source" | head -c 2000; echo
           echo "--- analisar"
-          q "SELECT timestamp, source, event_message FROM logs WHERE event_message LIKE '%analisar%' OR source LIKE '%function%' ORDER BY timestamp DESC LIMIT 80" | head -c 12000; echo
+          q "SELECT timestamp, source, event_message FROM logs WHERE event_message LIKE '%analisar%' AND event_message NOT LIKE 'GET%' AND event_message NOT LIKE 'OPTIONS%' ORDER BY timestamp DESC LIMIT 80" | head -c 12000; echo
 
       - name: Foto de teste no Gemini
         run: node .github/scripts/teste-foto.mjs
