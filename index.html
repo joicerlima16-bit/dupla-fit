@@ -53,7 +53,7 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 /* ---------- Celular ---------- */
 .phone{width:392px;max-width:100%;height:820px;border-radius:50px;border:10px solid #1C1C22;position:sticky;top:20px;overflow:hidden;
   background:#08080A;display:flex;flex-direction:column;box-shadow:0 0 0 1px #2a2a32,0 40px 80px -30px rgba(198,244,50,.18)}
-.blob{display:none}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none}
 .blob.b1{width:260px;height:260px;background:var(--her);top:-60px;left:-80px}
 .blob.b2{width:240px;height:240px;background:var(--him);top:260px;right:-110px;opacity:.35}
 .blob.b3{width:220px;height:220px;background:var(--her2);bottom:-40px;left:20px;opacity:.3}
@@ -61,8 +61,9 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .island{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#000;z-index:3}
 .screen{position:relative;z-index:1;flex:1;overflow-y:auto;padding:10px 18px 96px;scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
-/* visual "Subindo juntos": cartões lisos, sem vidro nem brilho */
-.glass{background:var(--card);border:0;box-shadow:none;border-radius:24px}
+/* vidro líquido, no espírito do iOS: translúcido, borda de luz fina em cima */
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 30px -12px rgba(0,0,0,.7);border-radius:24px}
 .card{padding:16px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
@@ -82,7 +83,7 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .pair .heart{width:20px;height:20px;border-radius:50%;background:#08080A;display:grid;place-items:center;margin:0 -6px;z-index:1;font-size:.7rem;color:var(--her);align-self:center}
 
 /* barra de baixo presa no rodapé (não flutua sobre a barrinha do iPhone) */
-.nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding:8px 6px 10px;background:#08080A;border-top:1px solid rgba(255,255,255,.07)}
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding:8px 6px 10px;background:rgba(12,12,16,.62);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-top:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
 .nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:48px;font-size:.66rem;color:#6F6F7A;font-weight:700;transition:color .2s}
 .nav button svg{width:24px;height:24px}
 .nav button[aria-current="true"]{color:var(--him)}
@@ -102,13 +103,14 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .duo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:end;margin-top:12px}
 .duobars{display:flex;gap:8px;height:150px}
 .duobars svg{width:34px;height:150px}
+.duobars rect{fill:rgba(255,255,255,.08)}
 .duo .who{display:grid;gap:2px}
 .duo .legend .who .n{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .duo .legend .who .v{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
 .duo .legend .who span{font-size:.76rem;color:var(--muted)}
 .duo .legend{gap:14px}
 .seg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-.seg i{height:16px;border-radius:4px;background:#24242B}
+.seg i{height:16px;border-radius:4px;background:rgba(255,255,255,.08)}
 .srow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
 .srow b{font-size:1.05rem}
 .rings{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
@@ -646,7 +648,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
       <div class="chat-aviso">A IA usa seu perfil e seus registros de hoje. Os valores são estimativas.</div>
     </div>
 
-    <nav class="nav" aria-label="Telas">
+    <nav class="nav glassbar" aria-label="Telas">
       <button data-go="hoje" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
       <button data-go="comer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Comer</button>
       <button data-go="treinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinar</button>
