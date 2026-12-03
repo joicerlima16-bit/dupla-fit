@@ -810,12 +810,10 @@ const semAc=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const raiz=w=>w.replace(/oes$|aes$/,"ao").replace(/(s)$/,"");
 const PARADAS=new Set("de da do das dos com sem um uma uns umas a o as os no na em ao meu minha pouco pouca bem mais tipo".split(" "));
 const PREPARO=["cozid","grelhad","frit","assad","cru","refogad","integral","desnatad","natural","torrad","inteir"];
-const UNID=[[/colher(es)? de (cha|cafe)/,5],[/colher(es)?( de sopa)?/,25],[/concha/,90],[/fatia/,25],[/copo/,200],[/xicara/,160],[/prato/,150],[/pedaco/,60],[/escumadeira/,80],[/pote/,170],[/lata/,350],[/unidade|un\b/,60]];
-const NUMS={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,meia:.5,meio:.5};
 const TACO_IDX=Object.entries(TACO).map(([k,v])=>{const n=semAc(v[0]);return {k,n,ws:n.split(/[^a-z0-9]+/).filter(Boolean).map(raiz),first:raiz(n.split(/[^a-z0-9]+/)[0]||"")}});
 function acharTaco(txt){
-  const t=semAc(txt).replace(/\bbife\b/,"bife carne bovina").replace(/\bovos?\b/,"ovo galinha"), ws=t.split(/[^a-z0-9]+/).filter(w=>w.length>1&&!PARADAS.has(w)&&!/^\d/.test(w));
-  const prep=PREPARO.filter(p=>t.includes(p)), main=ws.filter(w=>!PREPARO.some(p=>w.startsWith(p))&&!UNID.some(([re])=>re.test(w))&&!["gramas","grama","g","ml","gr","litro"].includes(w)).map(raiz);
+  const t=semAc(txt).replace(/\bbife\b/,"bife carne bovina").replace(/\bovos?\b/,"ovo galinha").replace(/\bfeijao\b(?!\s*(carioca|preto|fradinho|jalo|rajado|rosinha|roxo|tropeiro|broto))/,"feijao carioca"), ws=t.split(/[^a-z0-9]+/).filter(w=>w.length>1&&!PARADAS.has(w)&&!/^\d/.test(w));
+  const prep=PREPARO.filter(p=>t.includes(p)), main=ws.filter(w=>!PREPARO.some(p=>w.startsWith(p))&&!UNID.some(([re])=>re.test(w))&&!["gramas","grama","g","ml","gr","litro","kg","unidade","unidades","un","porcao","porcoes"].includes(w)&&!(w in NUMS)).map(raiz);
   if(!main.length) return null;
   let best=null,bs=0;
   for(const e of TACO_IDX){
@@ -828,22 +826,62 @@ function acharTaco(txt){
     if(/com pele/.test(e.n)&&!/pele/.test(t)) sc-=1;
     if(/integral/.test(e.n)&&!/integral/.test(t)) sc-=1;
     if(/tipo 1|peito|file\b|inteir|prata|de vaca, integral/.test(e.n)&&!/tipo|peito|file|coxa|asa|integral|clara|gema|nanica|maca|ouro|terra/.test(t)) sc+=.6;
-    if(/clara|gema|condensad|em po|desidratad|light|diet|com manteiga|a cavalo|figo|fermentad|\bpo\b|cabra|de coco|achocolatad/.test(e.n)&&!/clara|gema|condensad|em po|desidratad|light|diet|manteiga|cavalo|figo|fermentad|\bpo\b|cabra|coco|achocolatad/.test(t)) sc-=1.5;
+    if(/clara|gema|condensad|em po|desidratad|light|diet|com manteiga|a cavalo|figo|fermentad|\bpo\b|cabra|de coco|achocolatad|broto/.test(e.n)&&!/clara|gema|condensad|em po|desidratad|light|diet|manteiga|cavalo|figo|fermentad|\bpo\b|cabra|coco|achocolatad|broto/.test(t)) sc-=1.5;
     sc-=e.ws.length*.08;
     if(sc>bs){bs=sc;best=e.k}
   }
   return bs>=3?best:null;
 }
+const UNID=[[/colher(es)? de (cha|cafe)/,5,"colher de chá","colheres de chá"],[/colher(es)? de servir/,45,"colher de servir","colheres de servir"],[/colher(es)?( de sopa)?/,25,"colher de sopa","colheres de sopa"],[/concha/,90,"concha","conchas"],[/fatia/,25,"fatia","fatias"],[/copo/,200,"copo","copos"],[/xicara/,160,"xícara","xícaras"],[/prato/,150,"prato","pratos"],[/pedaco/,60,"pedaço","pedaços"],[/escumadeira/,80,"escumadeira","escumadeiras"],[/pote/,170,"pote","potes"],[/lata/,350,"lata","latas"]];
+/* peso médio de 1 unidade (parte que se come), em gramas: o que a gente conta em vez de pesar */
+const PESO_UN=[[/banana (nanica|d.agua)/,100],[/banana (da )?terra/,150],[/banana/,70],[/\bmacas?\b/,130],[/\bperas?\b/,130],[/laranja(?!.*suco)/,150],[/tangerina|mexerica|bergamota|ponca|ponkan/,120],
+  [/\bkiwis?\b/,75],[/pessego/,100],[/goiaba(?! (doce|em pasta))/,170],[/caqui/,110],[/ameixa/,35],[/morango/,12],[/\buvas?\b/,6],[/\blimao|\blimoes/,60],[/\bmangas?\b/,250],
+  [/ovos? de codorna/,10],[/\bovos?\b/,50],[/pao frances|pao de sal|pao carioca|paozinho|paezinhos/,50],[/pao de queijo|paes de queijo/,20],[/pao (de forma|integral|de fatia)|paes (de forma|integrais)/,25],[/\bpaes?\b/,50],
+  [/torrada/,8],[/biscoito recheado|bolacha recheada/,15],[/biscoito|bolacha/,6],[/tapioca/,70],[/coxinha/,80],[/pastel|pasteis/,80],[/salsicha/,50],[/linguica/,60],[/hamburguer/,90],
+  [/\bbifes?\b/,100],[/file de (frango|peixe|tilapia)|peito de frango|sobrecoxa|\bcoxas?\b/,100],[/castanhas? do (para|brasil)/,4],[/bombom|bombons/,20],[/barra de cereal|barrinha/,25],[/picole/,60],[/cookie/,15],
+  [/iogurte/,170],[/\bwraps?\b|rap10|tortilha/,40],[/esfiha|esfirra/,70],[/\bkibes?\b|\bquibes?\b/,80],[/empada/,50],[/brigadeiro/,20],[/croissant/,60],[/cuscuz/,120]];
+const FATIA=[[/queijo/,20],[/presunto|peito de peru|mortadela/,15],[/mamao/,170],[/melancia/,200],[/melao/,120],[/abacaxi/,75],[/bolo/,60],[/pizza/,110],[/pao/,25]];
+/* porção média quando a pessoa não diz quanto comeu de algo que se pesa */
+const PORCAO=[[/arroz/,100,"4 colheres de sopa"],[/feijao|lentilha|grao de bico/,90,"1 concha"],[/macarrao|espaguete|massa|lasanha/,150,"1 escumadeira cheia"],[/frango|carne|peixe|tilapia|patinho|alcatra|picanha|lombo/,100,"1 porção média"],
+  [/salada|alface|rucula|agriao|couve|espinafre|repolho/,40,"1 prato de sobremesa"],[/leite|suco|vitamina|achocolatado/,200,"1 copo"],[/cafe/,50,"1 xícara pequena"],[/azeite|oleo/,5,"1 colher de chá"],
+  [/manteiga|margarina|requeijao/,10,"1 ponta de faca"],[/acucar|mel/,10,"1 colher de chá cheia"],[/farofa|farinha/,20,"1 colher de sopa"],[/pure|batata|mandioca|aipim|inhame|abobora|batata doce/,120,"1 porção média"],
+  [/ovo mexido|omelete/,100,"1 porção"],[/acai/,200,"1 copo"],[/aveia|granola|chia|linhaca/,15,"1 colher de sopa"],[/queijo/,30,"1 fatia grossa"],[/sorvete/,100,"2 bolas"]];
+const NUMS={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,meia:.5,meio:.5};
+const NUM_RE=/(?:^|\s)(\d+(?:[.,]\d+)?|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|meia|meio)(?=\s|$)/;
+const pesoUn=t=>{const f=PESO_UN.find(([re])=>re.test(t));return f?f[1]:0};
+/* Entende a quantidade de um pedaço do texto (já sem acentos):
+   - "150 g", "200 ml", "0,5 kg" → peso
+   - "2 colheres", "1 concha", "3 fatias" → medida caseira
+   - "2 bananas", "banana", "3 ovos" → contado em unidades (peso médio de cada)
+   - "arroz 150" → número sozinho em algo que se pesa: gramas (se for 10 ou mais)
+   - "arroz" sem número → porção média, marcada para conferir */
+function lerQtd(p){
+  const mg=p.match(/(\d+(?:[.,]\d+)?)\s*(kg|quilos?|g|gr|gramas?|ml|l|litros?)\b/);
+  if(mg){let v=parseFloat(mg[1].replace(",","."));if(/^(kg|quilo|l\b|litro)/.test(mg[2]))v*=1000;return {g:Math.round(v),un:null,gUn:pesoUn(p)||0,porcao:Math.round(v)+(/ml|^l|litro/.test(mg[2])?" ml":" g")}}
+  const mn=p.match(NUM_RE), n=mn?(NUMS[mn[1]]??parseFloat(mn[1].replace(",","."))):null;
+  const u=UNID.find(([re])=>re.test(p));
+  if(u){const f=u[0].source==="fatia"&&FATIA.find(([re])=>re.test(p)), w=f?f[1]:u[1], q=n??1;
+    return {g:Math.round(q*w),un:null,gUn:pesoUn(p)||0,porcao:`${fmtQ(q)} ${q>1?u[3]:u[2]}`}}
+  const w=pesoUn(p)||(/unidade|\bun\b/.test(p)?60:0);
+  if(w){const q=n??1;return {g:Math.round(q*w),un:q,gUn:w,porcao:`${fmtQ(q)} ${q>1?"unidades":"unidade"}`}}
+  if(n!=null&&n>=10) return {g:Math.round(n),un:null,gUn:0,porcao:Math.round(n)+" g"};
+  const pp=PORCAO.find(([re])=>re.test(p))||[null,100,"1 porção média"], q=n??1;
+  return {g:Math.round(q*pp[1]),un:null,gUn:0,porcao:(q===1?pp[2]:`${fmtQ(q)} porções médias`),media:true};
+}
+const fmtQ=q=>q===.5?"meia":String(q).replace(".",",");
 function lerTexto(text){
   const partes=semAc(text).replace(/\s+e\s+/g,",").split(/[,;\n+]|\s+com\s+/).map(x=>x.trim()).filter(Boolean);
   const orig=text.replace(/\s+e\s+/gi,",").split(/[,;\n+]|\s+com\s+/i).map(x=>x.trim()).filter(Boolean);
   return partes.map((p,i)=>{
-    let g=null; const mg=p.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas?|ml)\b/);
-    if(mg) g=parseFloat(mg[1].replace(",","."));
-    else{const mn=p.match(/^(\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|quatro|cinco|meia|meio)\b/); const n=mn?(NUMS[mn[1]]||parseFloat(mn[1].replace(",","."))):1;
-      const u=UNID.find(([re])=>re.test(p)); g=Math.round(n*(u?u[1]:(mn?60:100)));}
-    const k=acharTaco(p), nome=(orig[i]||p).replace(/^\s*(\d+(?:[.,]\d+)?\s*(g|gr|gramas?|ml)?|um|uma|dois|duas|três|tres|meia|meio)\s+(de\s+)?/i,"").replace(/\s*\d+(?:[.,]\d+)?\s*(g|gr|gramas?|ml)\b/i,"").replace(/\s+(\d+(?:[.,]\d+)?|uma?|duas|dois|meia|meio)\s+(colher(es)?|conchas?|fatias?|copos?|xícaras?|xicaras?|unidades?|pedaços?|pedacos?|pratos?|escumadeiras?|potes?)\b.*$/i,"").trim()||p;
-    return food(nome.charAt(0).toUpperCase()+nome.slice(1),orig[i]||p,g,k,null);
+    const q=lerQtd(p), k=acharTaco(p);
+    const nome=(orig[i]||p).replace(/\b\d+(?:[.,]\d+)?\s*(kg|quilos?|g|gr|gramas?|ml|l|litros?)\b/gi,"")
+      .replace(/(^|\s)(\d+(?:[.,]\d+)?|uma?|duas|dois|três|tres|quatro|cinco|seis|sete|oito|nove|dez|meia|meio)(?=\s|$)/gi," ")
+      .replace(/\b(colher(es)?( de (sopa|chá|cha|café|cafe|servir))?|conchas?|fatias?|copos?|xícaras?|xicaras?|unidades?|pedaços?|pedacos?|pratos?|escumadeiras?|potes?|latas?)\b/gi," ")
+      .replace(/^\s*(de|da|do)\s+/i,"").replace(/\s+(de|da|do)\s*$/i,"").replace(/\s{2,}/g," ").trim()||p;
+    const it=food(nome.charAt(0).toUpperCase()+nome.slice(1),q.porcao,q.g,k,null);
+    if(q.gUn){it.gUn=q.gUn;it.un=q.un??+(q.g/q.gUn).toFixed(1)}
+    if(q.media) it.media=true;
+    return it;
   });
 }
 

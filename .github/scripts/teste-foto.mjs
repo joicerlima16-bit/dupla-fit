@@ -5,7 +5,7 @@ const TACO = JSON.parse(html.match(/const TACO=(\{.*?\});/)[1]);
 const keys = Object.entries(TACO).map(([k, v]) => `${k}|${v[0]}`).join("\n");
 const KEY = process.env.GEMINI_API_KEY;
 const MODELOS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
-const FOTOS = ["Banana-Single.jpg"];
+const FOTOS = [];
 const prompt = `Você é uma nutricionista brasileira. A imagem anexada é a foto de uma refeição.
 Identifique cada alimento visível e estime a quantidade. Para itens contados (fruta, ovo, pão), diga quantas unidades e o peso médio de uma unidade; para o resto, estime os gramas.
 Para cada alimento, escolha na Tabela TACO abaixo (formato código|nome) o código mais próximo, ou null.
