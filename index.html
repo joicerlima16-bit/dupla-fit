@@ -304,7 +304,7 @@ input[type=range]{width:100%;accent-color:var(--him)}
 .post .proof{margin-top:8px;border-radius:18px;overflow:hidden;aspect-ratio:4/3;max-width:100%;background-size:cover;background-position:center;position:relative}
 .post .proof span{position:absolute;left:10px;bottom:10px;font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:var(--him);display:inline-flex;gap:4px;align-items:center}
 .post .proof span .ico{width:12px;height:12px}
-.erow{display:grid;grid-template-columns:minmax(0,1fr) 62px 66px 28px;gap:6px;align-items:center;margin-bottom:8px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px 26px;gap:6px;align-items:center;margin-bottom:8px}
 .erow input{font:inherit;font-size:.84rem;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0;width:100%}
 .erow button{color:var(--muted)} .erow button .ico{width:18px;height:18px}
 .linkbtn{font-size:.82rem;font-weight:700;color:var(--him);padding:6px 0}
@@ -329,8 +329,16 @@ input[type=range]{width:100%;accent-color:var(--him)}
 @media (prefers-reduced-motion:reduce){.notif,.switch,.switch::after,.cups button i{transition:none}}
 .src{display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
 .src.taco{background:rgba(124,227,139,.16);color:var(--ok)} .src.ia{background:rgba(255,194,75,.15);color:var(--warn)}
+.qtd{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.qtd input{font:inherit;font-size:.84rem;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 8px;width:56px;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.qtd input:focus{outline:none;border-color:var(--him)}
+.qtd button,.qtd i{flex:none;min-width:30px;text-align:center;font-style:normal;font-size:.74rem;font-weight:700;color:var(--muted);padding:6px 4px}
+.qtd button{color:var(--him);border:1px solid var(--line);border-radius:10px;background:rgba(198,244,50,.08)}
+.ai-list .it .qline{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ai-list .it .qline small{display:inline;margin:0}
+.ai-list .it .qline .aj{color:var(--warn)}
 .erow .ro{font-size:.84rem;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.ehead{display:grid;grid-template-columns:minmax(0,1fr) 62px 66px 28px;gap:6px;font-size:.7rem;color:var(--muted);font-weight:700;margin-bottom:6px}
+.ehead{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px 26px;gap:6px;font-size:.7rem;color:var(--muted);font-weight:700;margin-bottom:6px}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .act .lab{font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:5px}
 .act .lab .ico{width:14px;height:14px}
@@ -645,6 +653,22 @@ const TACO={"1":["Arroz, integral, cozido",124.0,2.6,25.8,1.0,2.7],"2":["Arroz, 
 function food(nome,porcao,g,key,est){key=key==null?null:String(key);const it={nome,porcao,g:+g||0,taco:TACO[key]?key:null,kcal:0,proteina:0,carbo:0,gordura:0};
   if(it.taco) applyTaco(it); else if(est){Object.assign(it,{kcal:+est.kcal||0,proteina:+est.proteina||0,carbo:+est.carbo||0,gordura:+est.gordura||0})} return it}
 function applyTaco(it){const t=TACO[it.taco]; if(!t) return; const r=it.g/100; it.kcal=t[1]*r; it.proteina=t[2]*r; it.carbo=t[3]*r; it.gordura=t[4]*r}
+function mudarGramas(it,nv){
+  if(it.taco){it.g=nv;applyTaco(it)}
+  else{const r=it.g?nv/it.g:0; if(it.g)["kcal","proteina","carbo","gordura"].forEach(x=>it[x]=(+it[x]||0)*r); it.g=nv}
+  if(it.gUn) it.un=+(nv/it.gUn).toFixed(1);
+}
+/* quantidade: em unidades para o que se conta (banana, ovo, pão), em gramas para o resto; o botão troca */
+const emUn=it=>it.gUn>0&&it.modo!=="g";
+const numBR=v=>String(+(+v||0).toFixed(1)).replace(".",",");
+function qtdHtml(it,k){const u=emUn(it);
+  return `<span class="qtd"><input data-k="${k}" data-f="q" type="text" inputmode="decimal" value="${u?numBR(it.un):Math.round(it.g||0)}" aria-label="${u?"Unidades":"Gramas"}">${it.gUn?`<button type="button" data-k="${k}" data-tog aria-label="Trocar entre unidades e gramas">${u?"un":"g"}</button>`:`<i>g</i>`}</span>`}
+const infoIt=i=>`${emUn(i)?`≈ ${fmt(i.g)} g · `:""}${i.media?`<span class="aj">porção média, confira</span> · `:""}P ${fmt(i.proteina)} · C ${fmt(i.carbo)} · G ${fmt(i.gordura)} g`;
+function aplicarQtd(it,txt){const v=parseFloat(String(txt).replace(",","."))||0;
+  if(emUn(it)){mudarGramas(it,Math.round(v*it.gUn));it.un=v;it.porcao=`${numBR(v)} ${v>1?"unidades":"unidade"}`}
+  else{mudarGramas(it,v);it.porcao=`${Math.round(v)} g`}
+  it.media=false;
+}
 const srcTag=it=>it.taco?`<span class="src taco" title="${esc(TACO[it.taco][0])}">TACO</span>`:(+it.kcal?`<span class="src ia">estimativa</span>`:`<span class="src ia">sem dados, edite</span>`);
 /* ---------- estado ---------- */
 const P={sexo:"F",idade:27,altura:165,peso:68,desejado:62,meses:6,foco:"perder",
@@ -981,16 +1005,20 @@ function stopDict(){try{dict&&dict.active()&&dict.stop()}catch(e){}}
 function guessMeal(){const h=new Date().getHours();return h<10?"Café da manhã":h<15?"Almoço":h<19?"Lanche":"Jantar"}
 function prompt(kind,text){
   const keys=Object.entries(TACO).map(([k,v])=>`${k}|${v[0]}`).join("\n");
-  return `Você é uma nutricionista brasileira. ${kind==="foto"?"A imagem anexada é a foto de uma refeição.":"Abaixo está a descrição de uma refeição, escrita ou falada pela pessoa."}
-Identifique cada alimento e estime a porção em medida caseira brasileira (colher, concha, fatia, unidade) e o peso em gramas. Considere o modo de preparo (frito, grelhado, com óleo etc.).
-Para cada alimento, escolha na Tabela TACO abaixo (formato código|nome) o código que melhor corresponde, prestando atenção ao preparo (cru, cozido, grelhado, frito, refogado). Saladas e legumes quase sempre estão na tabela: use, por exemplo, o código de "Beterraba, cozida" ou "Alface, crespa, crua". Use null só quando nada na tabela for equivalente (por exemplo, um prato pronto ou industrializado específico) e então estime kcal e macronutrientes você mesma.
+  const foto=kind==="foto";
+  return `Você é uma nutricionista brasileira. ${foto?"A imagem anexada é a foto de uma refeição.":"Abaixo está a descrição de uma refeição, escrita ou falada pela pessoa."}
+${foto?`Olhe a foto com atenção e identifique cada alimento que aparece (inclusive molhos, óleo visível, bebidas e frutas). Estime o tamanho de cada porção comparando com o prato, os talheres, a mão ou a embalagem, e dê o peso em gramas. Considere o modo de preparo que dá para ver (frito, grelhado, empanado, com molho).
+${text?`A pessoa também escreveu sobre a foto. O que ela escreveu vale mais que a foto: use para corrigir alimentos e quantidades.`:""}`:`Identifique cada alimento e a quantidade. Regra de quantidades: um número sem unidade em algo que se conta (fruta inteira, ovo, pão, biscoito, salgado, pote) é o número de unidades; em algo que se pesa (arroz, feijão, carne, macarrão) é gramas. Sem número, considere 1 unidade ou uma porção média.`}
+Para alimentos que se contam, informe "unidades" (pode ser 0.5) e "gUnidade" (peso médio de 1 unidade, só a parte que se come, em gramas); "gramas" = unidades × gUnidade. Para os outros, "unidades" e "gUnidade" são null.
+Dê "porcao" em medida caseira brasileira (ex.: "4 colheres de sopa", "1 concha", "2 unidades").
+Para cada alimento, escolha na Tabela TACO abaixo (formato código|nome) o código que melhor corresponde, prestando atenção ao preparo (cru, cozido, grelhado, frito, refogado). Saladas e legumes quase sempre estão na tabela: use, por exemplo, o código de "Beterraba, cozida" ou "Alface, crespa, crua". Use null só quando nada na tabela for equivalente (por exemplo, um prato pronto ou industrializado específico) e então estime kcal e macronutrientes você mesma, já para a quantidade toda.
 Tabela TACO:
 ${keys}
 Perfil da pessoa: restrições alimentares: ${P.dieta.join(", ")}; não come: ${P.naoCome||"nada informado"}.
-${text?`Descrição: """${text.slice(0,2000)}"""`:""}
+${text?`${foto?"O que a pessoa escreveu":"Descrição"}: """${text.slice(0,2000)}"""`:""}
 Responda somente com JSON neste formato:
-{"refeicao":"Café da manhã|Almoço|Lanche|Jantar","itens":[{"nome":"Arroz branco","porcao":"4 colheres de sopa","gramas":100,"taco":"3"},{"nome":"Tapioca com queijo","porcao":"1 unidade média","gramas":110,"taco":null,"kcal":250,"proteina":8,"carbo":38,"gordura":7}],"observacao":"uma frase curta e gentil sobre a refeição"}
-Se não houver comida ${kind==="foto"?"na foto":"na descrição"}, devolva "itens": [] e explique em "observacao".`;
+{"refeicao":"Café da manhã|Almoço|Lanche|Jantar","itens":[{"nome":"Arroz branco","porcao":"4 colheres de sopa","gramas":100,"unidades":null,"gUnidade":null,"taco":"3"},{"nome":"Banana prata","porcao":"2 unidades","gramas":140,"unidades":2,"gUnidade":70,"taco":"182"},{"nome":"Tapioca com queijo","porcao":"1 unidade média","gramas":110,"unidades":1,"gUnidade":110,"taco":null,"kcal":250,"proteina":8,"carbo":38,"gordura":7}],"observacao":"uma frase curta e gentil sobre a refeição"}
+Se não houver comida ${foto?"na foto":"na descrição"}, devolva "itens": [] e explique em "observacao".`;
 }
 async function analyze(d,{kind,file,text,imgUrl}){
   const box=d.querySelector("#aiRes");
@@ -1033,20 +1061,28 @@ async function analyze(d,{kind,file,text,imgUrl}){
   const sc=d.querySelector("#scan"); if(sc) sc.classList.add("done");
   if(!d.isConnected) return;
   
-  const itens=local?lerTexto(text):(Array.isArray(data&&data.itens)?data.itens:[]).map(i=>food(String(i.nome||"Alimento"),String(i.porcao||""),+i.gramas||0,i.taco,i));
+  const itens=local?lerTexto(text):(Array.isArray(data&&data.itens)?data.itens:[]).map(i=>{const un=+i.unidades||0,gu=+i.gUnidade||0,g=+i.gramas||(un*gu)||0;
+    const it=food(String(i.nome||"Alimento"),String(i.porcao||""),g,i.taco,i); if(un>0&&gu>0){it.un=un;it.gUn=gu} return it});
   if(local) data={refeicao:guessMeal(),observacao:""};
   const meal=["Café da manhã","Almoço","Lanche","Jantar"].includes(data&&data.refeicao)?data.refeicao:guessMeal();
   const draw=()=>{
     const tot=itens.reduce((a,i)=>a+i.kcal,0);
     box.innerHTML=(local?`<div class="small muted" style="margin:4px 0 6px">Calculado pela Tabela TACO a partir do que você escreveu. Confira os pesos: dá para corrigir tocando na refeição depois.</div>`:"")+
-      (itens.length?`<div class="row between" style="margin:6px 0"><b>Encontrei isto</b><span class="pill him">${fmt(tot)} kcal</span></div>
-      <div class="ai-list">${itens.map((i,k)=>`<div class="it"><div>${esc(i.nome)}${srcTag(i)}<small>${esc(i.porcao)}${i.g?` (${fmt(i.g)} g)`:""} · P ${fmt(i.proteina)} g · C ${fmt(i.carbo)} g · G ${fmt(i.gordura)} g</small>${i.taco?`<small>TACO: ${esc(TACO[i.taco][0])}</small>`:""}</div><span>${fmt(i.kcal)} kcal <button data-rm="${k}" aria-label="Remover ${esc(i.nome)}">${I.x}</button></span></div>`).join("")}</div>`
+      (itens.length?`<div class="row between" style="margin:6px 0"><b>Encontrei isto</b><span class="pill him" id="aiTot">${fmt(tot)} kcal</span></div>
+      <div class="small muted" style="margin-bottom:4px">Ajuste a quantidade se precisar: <b>un</b> = unidades (banana, ovo, pão), <b>g</b> = gramas. Toque em un/g para trocar.</div>
+      <div class="ai-list">${itens.map((i,k)=>`<div class="it"><div>${esc(i.nome)}${srcTag(i)}<div class="qline">${qtdHtml(i,k)}<small id="ai${k}">${infoIt(i)}</small></div>${i.taco?`<small>TACO: ${esc(TACO[i.taco][0])}</small>`:""}</div><span><b id="aik${k}">${fmt(i.kcal)}</b> kcal <button data-rm="${k}" aria-label="Remover ${esc(i.nome)}">${I.x}</button></span></div>`).join("")}</div>`
       :`<div class="err">Não encontrei comida aqui.</div>`)+
       (data&&data.observacao&&!demo?`<div class="small muted" style="margin-top:8px">${esc(data.observacao)}</div>`:"")+
+      (file&&!local?`<label class="field" style="margin-top:12px">A IA errou ou faltou algo? Conte aqui<textarea id="dica" placeholder="Ex.: o arroz é integral, eram 2 ovos, tinha 1 colher de azeite">${esc(text||"")}</textarea></label><button class="btn ghost" id="refazer">Refazer com essa dica</button>`:"")+
       `<div class="small muted" style="margin-top:8px"><span class="src taco">TACO</span> valores da Tabela TACO para o peso estimado. <span class="src ia">estimativa</span> alimento que não está na tabela. Dá para corrigir depois, tocando na refeição.</div>
       <label class="field" style="margin-top:12px">Refeição<select id="aiMeal">${["Café da manhã","Almoço","Lanche","Jantar"].map(m=>`<option ${m===meal?'selected':''}>${m}</option>`).join("")}</select></label>
       ${itens.length?`<button class="btn" id="aiSave">Salvar refeição</button>`:""}<button class="btn ghost" data-close>Descartar</button>`;
     box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{itens.splice(+b.dataset.rm,1);draw()});
+    box.querySelectorAll('input[data-f="q"]').forEach(inp=>inp.oninput=()=>{const k=+inp.dataset.k,it=itens[k];aplicarQtd(it,inp.value);
+      box.querySelector("#ai"+k).innerHTML=infoIt(it);box.querySelector("#aik"+k).textContent=fmt(it.kcal);box.querySelector("#aiTot").textContent=fmt(itens.reduce((a,i)=>a+i.kcal,0))+" kcal"});
+    box.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{const it=itens[+b.dataset.k];it.modo=emUn(it)?"g":"un";draw()});
+    const rf=box.querySelector("#refazer");
+    if(rf) rf.onclick=()=>{const t=box.querySelector("#dica").value.trim();if(!t){toast("Escreva o que a IA deve corrigir");return}analyze(d,{kind,file,text:t,imgUrl})};
     const sv=box.querySelector("#aiSave");
     if(sv) sv.onclick=()=>ocupado(sv,async()=>{
       const img=file?await miniatura(file,480,.7):null;
@@ -1254,32 +1290,33 @@ function editMeal(idx){
   const m=st.meals[idx], items=(m.items||[]).map(x=>({...x}));
   const d=sheet(`<h4>Editar refeição</h4><div class="small muted" style="margin-bottom:12px">Corrija nomes e calorias, remova ou adicione alimentos.</div>
     <label class="field">Refeição<select id="emName">${["Café da manhã","Almoço","Lanche","Jantar"].map(x=>`<option ${m.n.startsWith(x)?'selected':''}>${x}</option>`).join("")}</select></label>
-    <div class="ehead"><span>Alimento</span><span>gramas</span><span style="text-align:right">kcal</span><span></span></div><div id="eRows"></div>
-    <div class="small muted" style="margin-top:4px">Ao adicionar, escreva o alimento (ex.: "arroz 4 colheres" ou "banana") que as calorias vêm da Tabela TACO. Nos itens <span class="src taco">TACO</span> elas se recalculam pelo peso.</div>
+    <div class="ehead"><span>Alimento</span><span>quantidade</span><span style="text-align:right">kcal</span><span></span></div><div id="eRows"></div>
+    <div class="small muted" style="margin-top:4px">Ao adicionar, escreva o alimento (ex.: "arroz 150", "2 bananas", "feijão 1 concha") que as calorias vêm da Tabela TACO. Em <b>un</b> a quantidade é em unidades, em <b>g</b> é em gramas: toque para trocar. Nos itens <span class="src taco">TACO</span> elas se recalculam pelo peso.</div>
     <button class="linkbtn" id="eAdd">+ adicionar alimento</button>
     <div class="row between" style="margin-top:8px"><b>Total</b><span class="pill him" id="eTot"></span></div>
     <button class="btn" id="eSave">Salvar alterações</button><button class="btn danger" id="eDel">Apagar refeição</button><button class="btn ghost" data-close>Cancelar</button>`);
   const tot=()=>{d.querySelector("#eTot").textContent=fmt(items.reduce((a,i)=>a+(+i.kcal||0),0))+" kcal"};
   const rows=()=>{d.querySelector("#eRows").innerHTML=items.map((it,k)=>`<div class="erow"><input data-k="${k}" data-f="nome" value="${esc(it.nome)}" aria-label="Alimento">
-      <input data-k="${k}" data-f="g" type="number" inputmode="numeric" value="${Math.round(it.g||0)}" aria-label="Gramas">
+      ${qtdHtml(it,k)}
       ${it.taco?`<span class="ro" id="kc${k}">${fmt(it.kcal)}</span>`:`<input data-k="${k}" data-f="kcal" type="number" inputmode="numeric" value="${Math.round(it.kcal)}" aria-label="Calorias">`}
       <button data-del="${k}" aria-label="Remover">${I.trash}</button></div>`).join("");
     tot();
     d.querySelectorAll("#eRows input").forEach(inp=>inp.oninput=()=>{const it=items[+inp.dataset.k],f=inp.dataset.f,nv=+inp.value||0;
       if(f==="nome"){it.nome=inp.value;return}
-      if(f==="g"){ if(it.taco){it.g=nv;applyTaco(it);const el=d.querySelector("#kc"+inp.dataset.k);if(el)el.textContent=fmt(it.kcal)}
-        else{const r=it.g?nv/it.g:0; if(it.g){["kcal","proteina","carbo","gordura"].forEach(x=>it[x]=(+it[x]||0)*r);const ki=d.querySelector(`input[data-k="${inp.dataset.k}"][data-f="kcal"]`);if(ki)ki.value=Math.round(it.kcal)} it.g=nv} }
+      if(f==="q"){ aplicarQtd(it,inp.value); const el=d.querySelector("#kc"+inp.dataset.k);if(el)el.textContent=fmt(it.kcal);
+        const ki=d.querySelector(`input[data-k="${inp.dataset.k}"][data-f="kcal"]`);if(ki)ki.value=Math.round(it.kcal) }
       if(f==="kcal"){const ov=+it.kcal||0,r=ov?nv/ov:0;["proteina","carbo","gordura"].forEach(x=>it[x]=(+it[x]||0)*r);it.kcal=nv}
       tot()});
     d.querySelectorAll('#eRows input[data-f="nome"]').forEach(inp=>inp.onchange=()=>{const it=items[+inp.dataset.k],txt=inp.value.trim();if(!txt)return;
       const r=lerTexto(txt)[0];
       if(r&&r.taco){const temQtd=/\d|\b(uma?|duas|dois|tres|três|meia|meio|colher|concha|fatia|unidade|copo|xicara|xícara|prato|pedaço)/i.test(txt);
-        it.taco=r.taco; if(temQtd||!it.g) it.g=r.g; if(temQtd) it.nome=r.nome; applyTaco(it); rows();}
+        it.taco=r.taco; if(temQtd||!it.g){it.g=r.g;it.porcao=r.porcao} if(r.gUn){it.gUn=r.gUn;it.un=+(it.g/r.gUn).toFixed(1)}else{delete it.gUn;delete it.un} if(temQtd) it.nome=r.nome; applyTaco(it); rows();}
       else if(!it.taco&&!(+it.kcal)) toast("Não achei esse alimento na Tabela TACO. Digite as calorias ao lado.",4000);});
-    d.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.del,1);rows()});};
+    d.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.del,1);rows()});
+    d.querySelectorAll("#eRows [data-tog]").forEach(b=>b.onclick=()=>{const it=items[+b.dataset.k];it.modo=emUn(it)?"g":"un";rows()});};
   rows();
   d.querySelector("#eAdd").onclick=()=>{items.push(food("","",100,null,{kcal:0}));rows();const ins=d.querySelectorAll('#eRows input[data-f="nome"]');ins[ins.length-1].focus()};
-  d.querySelector("#eSave").onclick=()=>ocupado(d.querySelector("#eSave"),async()=>{const {id,...dados}=m;dados.items=items.filter(i=>i.nome.trim());dados.n=d.querySelector("#emName").value;
+  d.querySelector("#eSave").onclick=()=>ocupado(d.querySelector("#eSave"),async()=>{const {id,...dados}=m;dados.items=items.filter(i=>i.nome.trim()).map(({modo,...i})=>i);dados.n=d.querySelector("#emName").value;
     if(await salvarReg("refeicao",dados,id)){d.remove();toast("Refeição atualizada")}});
   d.querySelector("#eDel").onclick=async()=>{const b=d.querySelector("#eDel");if(b.dataset.sure){if(await apagarReg(m.id)){d.remove();toast("Refeição apagada")}}else{b.dataset.sure=1;b.textContent="Toque de novo para confirmar"}};
 }
@@ -1636,7 +1673,7 @@ async function entrar(user,aviso,comSenha){
   if(q&&q.P){Object.assign(P,q.P);if(q.split)st.split=q.split;if(Array.isArray(q.plan)&&q.plan.length===7)st.plan=q.plan;if(Array.isArray(q.excl))st.excl=new Set(q.excl);if(q.swap&&typeof q.swap==="object")st.swap=q.swap;temQ=true}
   render(); pintarConta();
   await carregarRegistros();
-  fetch(FUNC+"analisar",{headers:{apikey:SUPA_KEY}}).then(r=>r.json()).then(j=>{IA_SERV=!!j.ia;render()}).catch(()=>{IA_SERV=false});
+  fetch(FUNC+"analisar",{headers:{apikey:SUPA_KEY}}).then(r=>r.json()).then(j=>{IA_SERV=!!j.ia;render()}).catch(()=>{});
   planoSalvo=JSON.stringify({P,split:st.split,plan:st.split==="custom"?st.plan:null,excl:[...st.excl],swap:st.swap}); window.__planoPronto=true;
   const depois=()=>{
     $$(".auth").forEach(x=>x.remove());

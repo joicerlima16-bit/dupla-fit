@@ -24,10 +24,10 @@ jobs:
           q() { curl -sS -G "https://api.supabase.com/v1/projects/$PROJECT_REF/analytics/endpoints/logs" \
                   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                   --data-urlencode "sql=$1" --data-urlencode "iso_timestamp_start=$INI" --data-urlencode "iso_timestamp_end=$FIM"; }
-          echo "--- chamadas (status e tempo)"
-          q "select datetime(timestamp) as quando, event_message, r.status_code, m.execution_time_ms from function_edge_logs cross join unnest(metadata) as m cross join unnest(m.response) as r order by timestamp desc limit 60" | head -c 6000; echo
-          echo "--- mensagens da função"
-          q "select datetime(timestamp) as quando, event_message, m.level, m.function_id from function_logs cross join unnest(metadata) as m order by timestamp desc limit 60" | head -c 6000; echo
+          echo "--- fontes"
+          q "SELECT source_name, count(*) AS n FROM logs GROUP BY source_name" | head -c 2000; echo
+          echo "--- analisar"
+          q "SELECT timestamp, source_name, event_message FROM logs WHERE event_message LIKE '%analisar%' OR source_name LIKE '%function%' ORDER BY timestamp DESC LIMIT 80" | head -c 12000; echo
 
       - name: Foto de teste no Gemini
         run: node .github/scripts/teste-foto.mjs
