@@ -103,6 +103,13 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .legend{display:grid;gap:10px}
 .legend .who{display:grid;gap:2px}
 .legend .who b{font-size:.84rem} .legend .who span{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.duo{cursor:pointer} .duo .rings{grid-template-columns:112px minmax(0,1fr);gap:16px} .duo #ringSvg{width:112px;height:112px}
+.duo .legend{gap:8px} .duo .who>div:first-child{display:flex;align-items:center;font-size:.9rem}
+.duo .who em{margin-left:auto;font-style:normal;font-family:var(--display);font-stretch:125%;font-weight:600;font-size:.95rem;color:var(--ink)}
+.duo .metas{display:flex;gap:5px;margin-left:15px}
+.duo .metas span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:rgba(255,255,255,.3);background:rgba(255,255,255,.05)}
+.duo .metas span .ico{width:15px;height:15px}
+.duo .metas span.on{background:var(--c);color:#111}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
 .streakcard{display:flex;gap:12px;align-items:center}
 .flame{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:1.6rem;background:linear-gradient(140deg,rgba(255,94,126,.35),rgba(255,138,91,.2));flex:none}
@@ -554,8 +561,8 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
       </div>
       <div class="days" id="days"></div>
 
-      <div class="glass card">
-        <div class="row between"><h4 class="h">Hoje em dupla</h4><span class="pill her" id="duoScore">78%</span></div>
+      <div class="glass card duo" id="duoCard" role="button" tabindex="0" aria-label="Ver os detalhes de hoje dos dois">
+        <div class="row between"><h4 class="h">Hoje em dupla</h4><span class="small muted">detalhes ›</span></div>
         <div class="rings" style="margin-top:6px">
           <svg viewBox="0 0 150 150" id="ringSvg"></svg>
           <div class="legend" id="legend"></div>
@@ -1208,10 +1215,11 @@ function render(){
   $("#iaPill").textContent=sampleFn||IA_SERV?"IA + TACO":"Tabela TACO";
   const pj=Math.min(1,eat/C.meta)*0.4+(st.done?0.35:0)+Math.min(1,st.stepsJ/10000)*0.25, pl=Math.min(1,par.kcal/2000)*0.4+(par.treinou?0.35:0)+Math.min(1,par.passos/10000)*0.25;
   $("#ringSvg").innerHTML=arc(75,60,pj,"#FF5E7E",13)+arc(75,41,pl,"#C6F432",13)+
-    `<text x="75" y="72" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="20" fill="#F4F4F6">${Math.round((pj+pl)/2*100)}%</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#9A9AA6">do dia</text>`;
-  $("#duoScore").textContent=Math.round((pj+pl)/2*100)+"% juntos";
-  $("#legend").innerHTML=`<div class="who"><b><span class="dot" style="background:var(--her)"></span>{{EU}}</b><span>${fmt(eat)} / ${fmt(C.meta)} kcal</span><span>${st.done?"treinou":"treino pendente"} · ${fmt(st.stepsJ)} passos · água ${litros(st.water)} L</span></div>
-    <div class="who"><b><span class="dot" style="background:var(--him)"></span>{{PAR}}</b><span>${fmt(par.kcal)} kcal comidas</span><span>${par.treinou?"treinou":"treino pendente"} · ${fmt(par.passos)} passos · água ${litros(par.agua)} L</span></div>`;
+    `<text x="75" y="83" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="26" fill="#F4F4F6">${Math.round((pj+pl)/2*100)}%</text>`;
+  /* metas do dia em ícones: acendem quando a meta é batida (detalhes ao tocar no quadro) */
+  const metas=(m,cor)=>`<div class="metas">${[["bowl","comeu",m[0]],["dumbbell","treinou",m[1]],["walk","10 mil passos",m[2]],["drop","2 L de água",m[3]]].map(([k,t,on])=>`<span class="${on?"on":""}" style="--c:${cor}" title="${t}" aria-label="${t}: ${on?"feito":"falta"}">${I[k]}</span>`).join("")}</div>`;
+  $("#legend").innerHTML=`<div class="who"><div><span class="dot" style="background:var(--her)"></span><b>{{EU}}</b><em>${Math.round(pj*100)}%</em></div>${metas([eat>=C.meta*.7,st.done,st.stepsJ>=10000,st.water>=AGUA_META],"var(--her)")}</div>
+    <div class="who"><div><span class="dot" style="background:var(--him)"></span><b>{{PAR}}</b><em>${Math.round(pl*100)}%</em></div>${metas([par.kcal>=2000*.7,par.treinou,par.passos>=10000,par.agua>=AGUA_META],"var(--him)")}</div>`;
   const sj=st.passosSemana?st.passosSemana.eu:[0,0,0,0,0,0,0], sl=st.passosSemana?st.passosSemana.par:[0,0,0,0,0,0,0]; const mx=Math.max(10000,...sj,...sl)*1.1;
   $("#stepBars").innerHTML=sj.map((v,i)=>`<div class="d ${i===TODAY?'today':''}"><i class="a" style="height:${v/mx*100}%;color:var(--her)"></i><i class="b" style="height:${sl[i]/mx*100}%;color:var(--him)"></i></div>`).join("");
   const actD=par.ativo;
@@ -2269,6 +2277,7 @@ document.addEventListener("click",e=>{
   if(t.id==="finish"&&!st.done){proofFlow();return}
   if(t.dataset.act==="streakLog"){logWorkout();return}
 });
+{const dc=$("#duoCard");dc.addEventListener("click",()=>diaFlow(HOJE));dc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();diaFlow(HOJE)}});}
 {const sc=$("#stepsCard");const open=e=>{if(e.target.closest("button"))return;stepsDetail()};sc.addEventListener("click",open);sc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();stepsDetail()}});}
 $("#photoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)photoFlow(f);e.target.value=""});
 
