@@ -94,9 +94,9 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .hello{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 14px}
 .hello small{color:var(--muted)} .hello h3{font-family:var(--display);font-stretch:125%;font-size:1.3rem;margin:0}
 .days{display:flex;justify-content:space-between;margin-bottom:14px}
-.days div{width:40px;padding:6px 0;border-radius:14px;text-align:center;font-size:.7rem;color:var(--muted)}
-.days div b{display:block;font-size:.92rem;color:var(--ink)}
-.days div.on{background:var(--him);color:#111} .days div.on b{color:#111}
+.days div,.days button{width:40px;padding:6px 0;border-radius:14px;text-align:center;font-size:.7rem;color:var(--muted)}
+.days div b,.days button b{display:block;font-size:.92rem;color:var(--ink)}
+.days .on{background:var(--him);color:#111} .days .on b{color:#111}
 .rings{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
 .rings svg,#kcalRing{width:150px;height:150px;overflow:visible}
 #kcalRing{width:110px;height:110px}
@@ -555,7 +555,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
         <div><small id="saud">Olá,</small><h3>{{EU}} e {{PAR}}</h3></div>
         <button class="pair" data-go="perfil" aria-label="Perfil"><span class="av her">{{EI}}</span><span class="heart"><i data-i="heart"></i></span><span class="av him">{{PI}}</span></button>
       </div>
-      <div class="glass card cal" id="cal"></div>
+      <div class="days" id="days"></div>
 
       <div class="glass card">
         <div class="row between"><h4 class="h">Hoje em dupla</h4><span class="pill her" id="duoScore">78%</span></div>
@@ -598,6 +598,9 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
         <div class="goalbar"><i class="a" id="gTa" style="width:0"></i><i class="b" id="gTb" style="width:0"></i></div>
         <div class="small muted" style="margin-top:6px">{{EU}} <span id="gTj">0</span> · {{PAR}} <span id="gTp">0</span></div>
       </div>
+
+      <div class="sec"><h4>Treinos do mês</h4><span class="small muted">toque num dia</span></div>
+      <div class="glass card cal" id="cal"></div>
     </div>
 
     <!-- COMER -->
@@ -1202,6 +1205,7 @@ function pace(sec,km){if(!km)return "–";const p=sec/km;return Math.floor(p/60)
 function mealTot(m){const it=m.items||[];return {k:it.reduce((a,i)=>a+(+i.kcal||0),0),p:it.reduce((a,i)=>a+(+i.proteina||0),0),c:it.reduce((a,i)=>a+(+i.carbo||0),0),g:it.reduce((a,i)=>a+(+i.gordura||0),0)}}
 function render(){
   const C=calc(), eat=st.meals.reduce((a,m)=>a+mealTot(m).k,0);
+  $("#days").innerHTML=DAYS.map((d,i)=>{const dia=SEMANA_YMD[i];return dia>HOJE?`<div>${d}<b>${SEMANA[i].getDate()}</b></div>`:`<button class="${i===TODAY?'on':''}" data-dia="${dia}" aria-label="Ver ${d} ${SEMANA[i].getDate()}">${d}<b>${SEMANA[i].getDate()}</b></button>`}).join("");
   desenharCal();
   {const h=new Date().getHours();$("#saud").textContent=h<5?"Boa noite,":h<12?"Bom dia,":h<18?"Boa tarde,":"Boa noite,";}
   $("#hojeTxt").textContent=AGORA.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"}).replace(/^./,c=>c.toUpperCase());
