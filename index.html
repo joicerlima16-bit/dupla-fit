@@ -452,7 +452,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .chat-vazio .boas{display:flex;gap:12px;align-items:flex-start}
 .chat-vazio .boas .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(198,244,50,.14);color:var(--him);flex:none}
 .chat-vazio .boas .ic .ico{width:22px;height:22px}
-.chat-vazio .boas .bolhaic{background:none} .bolhaic svg{width:40px;height:38px} .bolhaic .b{fill:var(--him);stroke:none} .bolhaic .r{fill:none;stroke:#101010;stroke-width:3;stroke-linecap:round} .bolhaic .m{fill:#101010}
+
 .chat-vazio p{margin:0;font-size:.88rem;color:var(--muted)} .chat-vazio p b{color:var(--ink)}
 .sugs{display:grid;gap:8px}
 .sugs button{text-align:left;font-size:.84rem;padding:11px 14px;border-radius:16px;font-weight:600;background:#17171C;border:1px solid rgba(255,255,255,.10)}
@@ -476,12 +476,9 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .phone.teclado .nav{display:none}
 .phone.teclado #s-chat{padding-bottom:10px}
 /* ---------- chat em balão flutuante (fora da barra) ---------- */
-.bolha{position:absolute;right:16px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:6;width:58px;height:54px;padding:0;display:grid;place-items:center;
+.bolha{position:absolute;right:16px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:6;width:56px;height:56px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--him);
   transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
-.bolha svg{width:58px;height:54px;overflow:visible}
-.bolha .b{fill:var(--him);stroke:#0E0E12;stroke-width:2.5;stroke-linejoin:round}
-.bolha .r{fill:none;stroke:#101010;stroke-width:3;stroke-linecap:round}
-.bolha .m{fill:#101010}
+.bolha svg{width:26px;height:26px}
 .bolha:active{transform:scale(.92)}
 .phone.emchat .nav,.phone.emchat .bolha,.phone.teclado .bolha{display:none}
 .phone.emchat #s-chat{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
@@ -708,9 +705,8 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
       <button data-go="treinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinar</button>
       <button data-go="dupla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Dupla</button>
     </nav>
-    <button class="bolha" id="chatBolha" data-go="chat" aria-label="Conversar com a IA sobre dieta e treino">
-      <svg viewBox="0 0 64 60" aria-hidden="true"><path class="b" d="M32 4C16.5 4 5 14.2 5 27.2c0 7.4 3.8 13.9 9.7 18.1L12 56l12.6-6.6c2.4.6 4.9.9 7.4.9 15.5 0 27-10.2 27-23.1S47.5 4 32 4z"/>
-      <path class="r" d="M21 24.5q2.8-3.2 5.6 0M37.4 24.5q2.8-3.2 5.6 0"/><path class="m" d="M24.5 31.5c2.2 4.6 12.8 4.6 15 0z"/></svg>
+    <button class="bolha glass" id="chatBolha" data-go="chat" aria-label="Conversar com a IA sobre dieta e treino">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.8"/></svg>
     </button>
     <div class="toast" id="toast"></div>
     <div class="notif" id="notif" role="status"><span class="app" id="notifApp"></span><div><b id="nTitle">Dupla Fit</b><small id="nBody"></small></div><span class="when">agora</span></div>
@@ -2319,7 +2315,7 @@ function chatDesenhar(){
   const box=$("#chatLista"); if(!box) return;
   $("#chatNovo").hidden=!CHAT.msgs.length;
   if(!CHAT.msgs.length&&!CHAT.ocupado){
-    box.innerHTML=`<div class="chat-vazio"><div class="boas"><span class="ic bolhaic">${$("#chatBolha").innerHTML}</span><p><b>Oi, ${esc(NOMES.EU)}!</b> Pergunte sobre o que comer, quanto treinar ou como encaixar um doce no dia. Eu vejo sua meta e o que você já registrou hoje.</p></div>
+    box.innerHTML=`<div class="chat-vazio"><div class="boas"><span class="ic">${I.chat}</span><p><b>Oi, ${esc(NOMES.EU)}!</b> Pergunte sobre o que comer, quanto treinar ou como encaixar um doce no dia. Eu vejo sua meta e o que você já registrou hoje.</p></div>
       <div class="sugs">${SUGS.map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
     box.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>chatEnviar(b.dataset.sug));
     return;
