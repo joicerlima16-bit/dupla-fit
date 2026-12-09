@@ -38,5 +38,12 @@ jobs:
           echo "--- conversar"
           q "SELECT timestamp, source, event_message FROM logs WHERE (event_message LIKE '%conversar%' OR event_message LIKE '%gemini%' OR event_message LIKE '%timeout%' OR event_message LIKE '%wall%') AND event_message NOT LIKE 'OPTIONS%' ORDER BY timestamp DESC LIMIT 60" | head -c 12000; echo
 
-      - name: Foto de teste no Gemini
+      - name: Fala de teste (áudio)
+        run: |
+          sudo apt-get install -y -qq espeak-ng >/dev/null 2>&1 || true
+          espeak-ng -v pt-br -s 150 -w /tmp/fala.raw.wav "Comi dois ovos mexidos, uma fatia de pão integral e um copo de suco de laranja de duzentos mililitros" || true
+          ffmpeg -loglevel error -y -i /tmp/fala.raw.wav -ac 1 -ar 16000 /tmp/fala.wav 2>/dev/null || cp /tmp/fala.raw.wav /tmp/fala.wav 2>/dev/null || true
+          ls -la /tmp/fala.wav || true
+
+      - name: Foto e áudio de teste no Gemini
         run: node .github/scripts/teste-foto.mjs

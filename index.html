@@ -82,7 +82,7 @@ input[type=range]:focus-visible{outline:2px solid var(--him);outline-offset:4px}
 .pair .heart{width:20px;height:20px;border-radius:50%;background:#08080A;display:grid;place-items:center;margin:0 -6px;z-index:1;font-size:.7rem;color:var(--her);align-self:center}
 
 /* nav com botão central */
-.nav{position:absolute;left:12px;right:12px;bottom:14px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;align-items:center;height:66px;border-radius:33px;padding:0 6px}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;z-index:5;display:grid;grid-template-columns:1fr 1fr 70px 1fr 1fr;gap:2px;align-items:center;height:66px;border-radius:33px;padding:0 6px}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;color:var(--muted);font-weight:600}
 .nav button svg{width:22px;height:22px}
 .nav button{height:54px;border-radius:24px;justify-content:center;transition:background .2s,color .2s}
@@ -463,6 +463,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .chat-barra .enviar[disabled]{opacity:.4}
 .chat-barra .falar{background:rgba(255,255,255,.08);color:var(--ink)}
 .chat-barra .falar.on{background:var(--her);color:#fff}
+.chat-barra .falar.tr{opacity:.5}
 .chat-aviso{flex:none;font-size:.68rem;color:var(--muted);text-align:center;margin-top:6px}
 .digitando{display:flex;gap:4px;padding:4px 2px}
 .digitando i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:pula 1s infinite ease-in-out}
@@ -472,6 +473,70 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 /* com o teclado aberto, a barra de navegação some e o chat sobe junto */
 .phone.teclado .nav{display:none}
 .phone.teclado #s-chat{padding-bottom:10px}
+/* ---------- chat em balão flutuante (fora da barra) ---------- */
+.bolha{position:absolute;right:16px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:6;width:58px;height:54px;padding:0;display:grid;place-items:center;
+  transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+.bolha svg{width:58px;height:54px;overflow:visible}
+.bolha .b{fill:var(--him);stroke:#0E0E12;stroke-width:2.5;stroke-linejoin:round}
+.bolha .r{fill:none;stroke:#101010;stroke-width:3;stroke-linecap:round}
+.bolha .m{fill:#101010}
+.bolha:active{transform:scale(.92)}
+.bolha.oi{animation:aceno .9s ease-in-out 2}
+@keyframes aceno{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.bolha.oi{animation:none}}
+.phone.emchat .nav,.phone.emchat .bolha,.phone.teclado .bolha{display:none}
+.phone.emchat #s-chat{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.chat-fechar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--ink)}
+.chat-fechar .ico{width:18px;height:18px}
+.sheet .addways.seis{grid-template-columns:repeat(3,1fr)}
+
+/* ---------- calendário do mês ---------- */
+.cal{padding:12px 12px 10px}
+.cal .topo{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.cal .topo b{font-family:var(--display);font-stretch:125%;font-size:.9rem;text-transform:capitalize}
+.cal .topo button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.cal .topo button[disabled]{opacity:.25}
+.cal .topo button .ico{width:16px;height:16px}
+.cal .sem,.cal .grade{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal .sem span{font-size:.62rem;color:var(--muted);font-weight:700;padding-bottom:4px}
+.cal .grade button,.cal .grade span{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;font-size:.78rem;font-weight:600;color:var(--ink)}
+.cal .grade .fut{color:rgba(255,255,255,.28)}
+.cal .grade .hj{background:var(--him);color:#111}
+.cal .grade .pts{display:flex;gap:3px}
+.cal .grade .pts i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.22)}
+.cal .grade .pts i.e.on{background:var(--her);box-shadow:none}
+.cal .grade .pts i.p.on{background:var(--him);box-shadow:none}
+.cal .grade .hj .pts i{box-shadow:inset 0 0 0 1.2px rgba(0,0,0,.35)}
+.cal .grade .hj .pts i.e.on{background:#C2264A}
+.cal .grade .hj .pts i.p.on{background:#111}
+.cal .leg{display:flex;gap:14px;justify-content:center;font-size:.66rem;color:var(--muted);margin-top:6px}
+.cal .leg i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:0}
+.dia .quem{margin-top:12px}
+.dia .quem h5{margin:0 0 6px;font-size:.84rem;display:flex;align-items:center;gap:6px}
+.dia .linha{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:.82rem}
+.dia .linha:first-of-type{border-top:0}
+.dia .linha .th{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06) center/cover;flex:none;display:grid;place-items:center;color:var(--muted)}
+.dia .linha .th .ico{width:18px;height:18px}
+.dia .linha small{display:block;color:var(--muted);font-size:.72rem}
+.dia .linha .k{margin-left:auto;text-align:right;white-space:nowrap}
+
+/* ---------- água: garrafa com escala ---------- */
+.agua{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center}
+.garrafa{width:52px;height:104px}
+.garrafa .cont{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2}
+.garrafa .nivel{fill:#4AA8FF;transition:y .35s ease,height .35s ease}
+.garrafa .tq{stroke:rgba(255,255,255,.22);stroke-width:1.5}
+.agua .qt{font-family:var(--display);font-stretch:125%;font-size:1.45rem;font-weight:600}
+.agua .esc{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0 6px}
+.agua .esc i{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.agua .esc i.on{background:#4AA8FF}
+.agua .esc.par i{height:3px} .agua .esc.par i.on{background:var(--him)}
+.agua .bts{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.agua .mais{padding:10px 12px;border-radius:16px;background:#4AA8FF;color:#06121F;font-weight:800;font-size:.8rem;white-space:nowrap}
+.agua .menos{padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--muted);font-weight:700;font-size:.74rem}
+.agua .menos[disabled]{opacity:.35}
+@media (prefers-reduced-motion:reduce){.garrafa .nivel{transition:none}}
+.post .proof span.ref{color:#FFD3A8}
 /* Archivo larga nos títulos: peso mínimo 600 onde não há peso definido (a Unbounded antiga só tinha 500/700) */
 .num,.h,.wday .dn,.act .v,.auth .logo{font-weight:600}
 </style>
@@ -491,7 +556,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
         <div><small id="saud">Olá,</small><h3>{{EU}} e {{PAR}}</h3></div>
         <button class="pair" data-go="perfil" aria-label="Perfil"><span class="av her">{{EI}}</span><span class="heart"><i data-i="heart"></i></span><span class="av him">{{PI}}</span></button>
       </div>
-      <div class="days" id="days"></div>
+      <div class="glass card cal" id="cal"></div>
 
       <div class="glass card">
         <div class="row between"><h4 class="h">Hoje em dupla</h4><span class="pill her" id="duoScore">78%</span></div>
@@ -556,11 +621,8 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
       </div>
       <div class="sec" style="margin-top:4px"><h4>Refeições de hoje</h4></div>
       <div id="meals"></div>
-      <div class="sec"><h4>Água</h4><span class="small muted" id="waterTxt"></span></div>
-      <div class="glass card">
-        <div class="row between"><div class="row water-h" style="gap:6px"><i data-i="drop"></i><b style="color:var(--ink)">Seus copos de hoje</b></div><span class="small muted" id="parAgua"></span></div>
-        <div class="cups" id="cups"></div>
-      </div>
+      <div class="sec"><h4>Água</h4><button data-act="aguaWidget">widget no iPhone</button></div>
+      <div class="glass card agua" id="agua"></div>
       <div class="sec"><h4>{{PAR}} comeu hoje</h4></div>
       <div id="parMeals"></div>
     </div>
@@ -627,7 +689,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 
     <!-- CHAT -->
     <div class="screen" id="s-chat" hidden>
-      <div class="hello"><div><small>Converse sobre dieta e treino</small><h3>Chat</h3></div><button class="chat-novo" id="chatNovo" hidden>Nova conversa</button></div>
+      <div class="hello"><div><small>Converse sobre dieta e treino</small><h3>Chat</h3></div><div class="row" style="gap:6px"><button class="chat-novo" id="chatNovo" hidden>Nova conversa</button><button class="chat-fechar" id="chatFechar" aria-label="Fechar o chat"><i data-i="x"></i></button></div></div>
       <div class="chat-lista" id="chatLista" aria-live="polite"></div>
       <form class="chat-barra glass" id="chatForm">
         <textarea id="chatIn" rows="1" placeholder="Pergunte o que quiser…" aria-label="Mensagem para a IA"></textarea>
@@ -640,10 +702,14 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
     <nav class="nav glass" aria-label="Telas">
       <button data-go="hoje" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
       <button data-go="comer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Comer</button>
+      <button class="plus" data-act="plus" aria-label="Registrar">+</button>
       <button data-go="treinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinar</button>
       <button data-go="dupla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Dupla</button>
-      <button data-go="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6"/></svg>Chat</button>
     </nav>
+    <button class="bolha" id="chatBolha" data-go="chat" aria-label="Conversar com a IA sobre dieta e treino">
+      <svg viewBox="0 0 64 60" aria-hidden="true"><path class="b" d="M32 4C16.5 4 5 14.2 5 27.2c0 7.4 3.8 13.9 9.7 18.1L12 56l12.6-6.6c2.4.6 4.9.9 7.4.9 15.5 0 27-10.2 27-23.1S47.5 4 32 4z"/>
+      <path class="r" d="M21 24.5q2.8-3.2 5.6 0M37.4 24.5q2.8-3.2 5.6 0"/><path class="m" d="M24.5 31.5c2.2 4.6 12.8 4.6 15 0z"/></svg>
+    </button>
     <div class="toast" id="toast"></div>
     <div class="notif" id="notif" role="status"><span class="app" id="notifApp"></span><div><b id="nTitle">Dupla Fit</b><small id="nBody"></small></div><span class="when">agora</span></div>
   </div>
@@ -661,7 +727,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let tt;function toast(t,ms){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),ms||2200)}
 
 /* ---------- ícones ---------- */
-const P_={send:'<path d="M12 19V5M6 11l6-6 6 6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+const P_={chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',send:'<path d="M12 19V5M6 11l6-6 6 6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',flame:'<path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-2.5 1-4 2.5-5.5.3 2 1.3 3 2.5 3.5C10.5 8 11 5 12 2z"/>',
   dumbbell:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',bowl:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
   cup:'<path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
@@ -694,13 +760,78 @@ function ditadoDoAparelho(){
     stop(){try{rec&&rec.stop()}catch(e){}on=false;return Promise.resolve()}
   };
 }
-use("dictation").then(d=>{dict=d||ditadoDoAparelho(); d=dict; if(!d) return;
+/* áudio gravado no aparelho e transcrito pela IA (Gemini) no servidor.
+   O reconhecimento de fala do Safari (webkitSpeechRecognition) não funciona no app instalado na tela inicial do iPhone,
+   então gravamos com MediaRecorder, convertemos para WAV 16 kHz e mandamos para a função "analisar" transcrever. */
+function gravadorIA(){
+  const md=navigator.mediaDevices; if(!(md&&md.getUserMedia&&window.MediaRecorder)) return null;
+  const tipo=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+  let rec=null,stream=null,partes=[],on=false,cancelado=false,limite=null,fimP=null,ocupadoT=false,cbP=()=>{},cbF=()=>{},cbS=()=>{};
+  const b64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(blob)});
+  async function paraWav(blob){
+    const AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
+    const ab=await blob.arrayBuffer();
+    const buf=await new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+    try{ac.close()}catch(e){}
+    const sr=16000, n=Math.max(1,Math.ceil(buf.duration*sr));
+    const off=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,n,sr);
+    const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start(0);
+    const d=(await off.startRendering()).getChannelData(0);
+    const v=new DataView(new ArrayBuffer(44+d.length*2)), w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    w(0,"RIFF");v.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length*2,true);
+    for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7FFF,true)}
+    return new Blob([v],{type:"audio/wav"});
+  }
+  async function transcrever(blob){
+    let audio=blob; try{audio=await paraWav(blob)}catch(e){console.warn("wav",e)}
+    const sessao=(await sb.auth.getSession()).data.session; if(!sessao) throw {code:"login"};
+    const r=await fetch(FUNC+"analisar",{method:"POST",headers:{apikey:SUPA_KEY,Authorization:"Bearer "+sessao.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({modo:"transcrever",audio:await b64(audio),audioTipo:(audio.type||tipo||"audio/mp4").split(";")[0]})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw {code:j.erro||("http "+r.status)};
+    return String(j.resultado&&j.resultado.texto||"").trim();
+  }
+  const g={
+    onPartial:f=>{cbP=f},onFinal:f=>{cbF=f},onState:f=>{cbS=f},active:()=>on,ocupado:()=>ocupadoT,
+    async start(){
+      if(on||ocupadoT) return;
+      cbS({state:"starting"});
+      try{stream=await md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+      catch(e){cbS({state:"idle"});throw {code:e&&(e.name==="NotAllowedError"||e.name==="SecurityError")?"not_granted":"erro"}}
+      partes=[];cancelado=false;
+      try{rec=new MediaRecorder(stream,tipo?{mimeType:tipo}:undefined)}catch(e){rec=new MediaRecorder(stream)}
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)partes.push(e.data)};
+      fimP=new Promise(res=>{rec.onstop=res});
+      rec.start(1000); on=true; cbS({state:"listening"});
+      limite=setTimeout(()=>g.stop(),90000);
+    },
+    async stop(){
+      if(!on) return; on=false; clearTimeout(limite);
+      try{rec.requestData&&rec.requestData()}catch(e){} try{rec.stop()}catch(e){}
+      await Promise.race([fimP,new Promise(r=>setTimeout(r,1500))]); try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
+      if(cancelado||!partes.length){cbS({state:"idle"});return}
+      ocupadoT=true; cbS({state:"transcribing"}); cbP({text:""});
+      try{const txt=await transcrever(new Blob(partes,{type:(rec.mimeType||tipo||"audio/mp4")}));
+        if(txt) cbF({text:" "+txt}); else toast("Não entendi o áudio. Tente falar mais perto do microfone.");
+        ocupadoT=false; cbS({state:"idle"});}
+      catch(e){ocupadoT=false;const c=e&&e.code;cbS({state:"idle",reason:"falhou"});
+        toast(c==="limite"?"A IA está no limite agora. Espere uns minutos ou escreva.":c==="login"?"Entre na sua conta para usar o áudio.":"Não consegui transcrever agora"+(c?` (${c})`:"")+". Tente de novo ou escreva.",5000)}
+    },
+    cancel(){cancelado=true;return g.stop()}
+  };
+  return g;
+}
+use("dictation").then(d=>{dict=d||gravadorIA()||ditadoDoAparelho(); d=dict; if(!d) return;
   d.onPartial(({text})=>{const el=document.getElementById("live"); if(el) el.textContent=text});
-  d.onFinal(({text})=>{const ta=document.getElementById("speech")||document.getElementById("chatIn"); if(ta){ta.value=(ta.value?ta.value+text:text.trimStart())}});
-  d.onState(({state,reason})=>{const cm=document.getElementById("chatMic"); if(cm) cm.classList.toggle("on",state==="listening"||state==="starting");
+  d.onFinal(({text})=>{const ta=document.getElementById("speech")||document.getElementById("chatIn"); if(ta){ta.value=(ta.value?ta.value+text:text.trimStart());if(ta.id==="chatIn")ta.dispatchEvent(new Event("input"))}});
+  d.onState(({state,reason})=>{const on=state==="listening"||state==="starting", tr=state==="transcribing";
+    const cm=document.getElementById("chatMic"); if(cm){cm.classList.toggle("on",on);cm.classList.toggle("tr",tr);cm.disabled=tr}
+    const ci=document.getElementById("chatIn"); if(ci) ci.placeholder=on?"Gravando… toque no microfone para parar":tr?"Transcrevendo o áudio…":"Pergunte o que quiser…";
     const b=document.getElementById("micBtn"),w=document.getElementById("wave"),m=document.getElementById("micTxt");
-    if(!b) return; const on=state==="listening"||state==="starting";
-    w&&w.classList.toggle("idle",!on); b.innerHTML=on?I.stop:I.mic; if(m) m.textContent=on?"Ouvindo… toque para parar":(reason==="not_granted"?"Microfone não permitido. Escreva abaixo.":"Toque para falar");});
+    if(!b) return;
+    w&&w.classList.toggle("idle",!on); b.innerHTML=on?I.stop:I.mic; b.disabled=tr;
+    if(m) m.textContent=on?"Gravando… toque para parar":tr?"Transcrevendo o áudio…":(reason==="not_granted"?"Microfone não permitido. Escreva abaixo.":"Toque para falar");});
 });
 
 /* Tabela TACO completa (4ª edição, NEPA/Unicamp), valores por 100 g: [nome, kcal, proteína, carboidrato, gordura, fibra].
@@ -810,6 +941,7 @@ const SEMANA_YMD=SEMANA.map(ymd);
 const REG={meus:[],par:[]};
 const par={kcal:0,agua:0,passos:0,ativo:0,treinou:false,refeicoes:[]};
 const TREINOS=["treino","corrida","caminhada"];
+const AGUA_MAX=16, AGUA_META=8; /* copos de 250 ml */
 const fotoOk=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<400000?v:null;
 function quando(r){
   const d=new Date(r.criado_em), dias=Math.round((new Date(HOJE)-new Date(r.dia))/864e5);
@@ -820,7 +952,7 @@ function diasComTreino(lista){return new Set(lista.filter(r=>TREINOS.includes(r.
 function derivar(){
   const M=REG.meus, Pr=REG.par, hj=r=>r.dia===HOJE;
   st.meals=M.filter(r=>r.tipo==="refeicao"&&hj(r)).slice().reverse().map(r=>({...r.dados,img:fotoOk(r.dados.img),id:r.id}));
-  const ag=M.find(r=>r.tipo==="agua"&&hj(r)); st.water=ag?Math.max(0,Math.min(8,+ag.dados.copos||0)):0; st.aguaId=ag?ag.id:null;
+  const ag=M.find(r=>r.tipo==="agua"&&hj(r)); st.water=ag?Math.max(0,Math.min(AGUA_MAX,+ag.dados.copos||0)):0; st.aguaId=ag?ag.id:null;
   const ps=M.find(r=>r.tipo==="passos"&&hj(r)); st.stepsJ=ps?+ps.dados.passos||0:0; st.activeJ=ps?+ps.dados.ativo||0:0; st.passosId=ps?ps.id:null;
   const dm=diasComTreino(M), dp=diasComTreino(Pr);
   st.done=dm.has(HOJE);
@@ -842,12 +974,20 @@ function derivar(){
     .sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).slice(0,30).map(r=>{
       const mine=r.dono===USER.id, D=r.dados||{}; let x="";
       if(r.tipo==="treino") x=(D.cap?D.cap+" · ":"")+"Concluiu "+(D.label||"o treino")+".";
-      else if(r.tipo==="refeicao") x=`Registrou ${(D.n||"uma refeição").toLowerCase()}: ${fmt(mealTot(D).k)} kcal.`;
+      else if(r.tipo==="refeicao") x=`Registrou ${nomeRefeicao(D,r.criado_em).toLowerCase()}: ${fmt(mealTot(D).k)} kcal.`;
       else if(r.tipo==="incentivo") x=`“${D.texto||""}”`;
       else x=(D.cap?D.cap+" · ":"")+`Registrou uma ${r.tipo}.`;
-      return {w:mine?"her":"him",n:mine?"Você":"{{PAR}}",t:quando(r),x,mine,img:fotoOk(D.img),
+      return {w:mine?"her":"him",n:mine?"Você":"{{PAR}}",t:quando(r),x,mine,img:fotoOk(D.img),tag:etiquetaFoto(r),
         run:(r.tipo==="corrida"||r.tipo==="caminhada")?{dist:+D.dist||0,secs:+D.secs||0,kcal:+D.kcal||0}:null};
     });
+}
+/* nome da refeição na etiqueta da foto: "Lanche" vira lanche da manhã, da tarde ou da noite pela hora */
+function nomeRefeicao(D,criado){const n=D&&D.n||"Refeição";if(n!=="Lanche")return n;const h=new Date(criado).getHours();return h<12?"Lanche da manhã":h<18?"Lanche da tarde":"Lanche da noite"}
+function etiquetaFoto(r){
+  if(r.tipo==="refeicao") return {txt:nomeRefeicao(r.dados,r.criado_em)+" registrado",ic:"bowl",cls:"ref"};
+  if(r.tipo==="corrida") return {txt:"corrida comprovada",ic:"check"};
+  if(r.tipo==="caminhada") return {txt:"caminhada comprovada",ic:"check"};
+  return {txt:"treino comprovado",ic:"check"};
 }
 async function carregarRegistros(){
   if(!USER) return;
@@ -872,6 +1012,91 @@ async function apagarReg(id){
 }
 let aguaT=null;
 function salvarAgua(){clearTimeout(aguaT);aguaT=setTimeout(()=>salvarReg("agua",{copos:st.water},st.aguaId),600)}
+/* ---------- calendário do mês: um pontinho para cada um, pintado no dia em que treinou ---------- */
+const CAL={y:AGORA.getFullYear(),m:AGORA.getMonth(),extra:[],carregados:new Set()};
+const REG_DESDE=ymd(new Date(AGORA.getTime()-60*864e5));
+const todosReg=()=>{const ids=new Set();return [...REG.meus,...REG.par,...CAL.extra].filter(r=>!ids.has(r.id)&&ids.add(r.id))};
+async function carregarMes(y,m){
+  const ini=ymd(new Date(y,m,1)), fim=ymd(new Date(y,m+1,0)), k=y+"-"+m;
+  if(!USER||ini>=REG_DESDE||CAL.carregados.has(k)) return;
+  CAL.carregados.add(k);
+  const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",ini).lte("dia",fim).neq("tipo","aparelho").order("criado_em",{ascending:false}).limit(1500);
+  if(error){CAL.carregados.delete(k);toast("Não consegui carregar esse mês. Confira a internet.");return}
+  CAL.extra.push(...data); desenharCal();
+}
+function mudarMes(d){
+  const n=new Date(CAL.y,CAL.m+d,1), lim=new Date(AGORA.getFullYear()-1,AGORA.getMonth(),1);
+  if(n>new Date(AGORA.getFullYear(),AGORA.getMonth(),1)||n<lim) return;
+  CAL.y=n.getFullYear(); CAL.m=n.getMonth(); desenharCal(); carregarMes(CAL.y,CAL.m);
+}
+function desenharCal(){
+  const box=$("#cal"); if(!box) return;
+  const regs=todosReg(), eu=USER&&USER.id;
+  const de=diasComTreino(regs.filter(r=>r.dono===eu)), dp=diasComTreino(regs.filter(r=>r.dono!==eu));
+  const prim=new Date(CAL.y,CAL.m,1), nd=new Date(CAL.y,CAL.m+1,0).getDate(), vazio=(prim.getDay()+6)%7;
+  const ehAtual=CAL.y===AGORA.getFullYear()&&CAL.m===AGORA.getMonth();
+  const lim=new Date(AGORA.getFullYear()-1,AGORA.getMonth(),1);
+  let cel="";
+  for(let i=0;i<vazio;i++) cel+="<span></span>";
+  for(let d=1;d<=nd;d++){
+    const dia=ymd(new Date(CAL.y,CAL.m,d)), fut=dia>HOJE, hj=dia===HOJE;
+    const pts=`<span class="pts"><i class="e ${de.has(dia)?"on":""}"></i><i class="p ${dp.has(dia)?"on":""}"></i></span>`;
+    const rot=new Date(CAL.y,CAL.m,d).toLocaleDateString("pt-BR",{day:"numeric",month:"long"})+(de.has(dia)?", você treinou":"")+(dp.has(dia)?", {{PAR}} treinou":"");
+    cel+=fut?`<span class="fut">${d}${pts}</span>`:`<button class="${hj?"hj":""}" data-dia="${dia}" aria-label="${esc(rot)}">${d}${pts}</button>`;
+  }
+  const nome=prim.toLocaleDateString("pt-BR",{month:"long"})+(CAL.y!==AGORA.getFullYear()?" de "+CAL.y:"");
+  box.innerHTML=`<div class="topo"><button data-calm="-1" aria-label="Mês anterior" ${prim<=lim?"disabled":""}>${I.chevL}</button><b>${esc(nome)}</b><button data-calm="1" aria-label="Próximo mês" ${ehAtual?"disabled":""}>${I.chevR}</button></div>
+    <div class="sem">${["S","T","Q","Q","S","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="grade">${cel}</div>
+    <div class="leg"><span><i style="background:var(--her)"></i>{{EU}} treinou</span><span><i style="background:var(--him)"></i>{{PAR}} treinou</span></div>`;
+}
+/* resumo de um dia (hoje ou anterior) dos dois */
+function diaFlow(dia){
+  const regs=todosReg().filter(r=>r.dia===dia), eu=USER&&USER.id;
+  const dt=new Date(dia+"T12:00:00");
+  const titulo=dia===HOJE?"Hoje":dt.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}).replace(/^./,c=>c.toUpperCase());
+  const hora=r=>new Date(r.criado_em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const bloco=(mine)=>{
+    const L=regs.filter(r=>(r.dono===eu)===mine).sort((a,b)=>a.criado_em.localeCompare(b.criado_em));
+    const linhas=[];
+    L.filter(r=>TREINOS.includes(r.tipo)).forEach(r=>{const D=r.dados||{},img=fotoOk(D.img);
+      const t=r.tipo==="treino"?(D.label||"Treino"):`${r.tipo==="corrida"?"Corrida":"Caminhada"} · ${fmt1(+D.dist||0)} km · ${dur(+D.secs||0)}`;
+      linhas.push(`<div class="linha"><span class="th" style="${img?`background-image:url(${img})`:""}">${img?"":(r.tipo==="treino"?I.dumbbell:r.tipo==="corrida"?I.run:I.walk)}</span><div><b>${esc(t)}</b><small>${hora(r)}${D.cap?" · "+esc(D.cap):""}</small></div>${+D.kcal?`<span class="k"><b>${fmt(+D.kcal)}</b> kcal</span>`:""}</div>`)});
+    let kc=0;
+    L.filter(r=>r.tipo==="refeicao").forEach(r=>{const D=r.dados||{},img=fotoOk(D.img),k=mealTot(D).k;kc+=k;
+      linhas.push(`<div class="linha"><span class="th" style="${img?`background-image:url(${img})`:""}">${img?"":I.bowl}</span><div><b>${esc(nomeRefeicao(D,r.criado_em))}</b><small>${hora(r)} · ${esc((D.items||[]).map(x=>x.nome).join(", "))}</small></div><span class="k"><b>${fmt(k)}</b> kcal</span></div>`)});
+    const ag=L.find(r=>r.tipo==="agua"), ps=L.find(r=>r.tipo==="passos");
+    const resumo=[kc?`${fmt(kc)} kcal comidas`:"",ag?`água ${fmt1((+ag.dados.copos||0)*.25)} L`:"",ps?`${fmt(+ps.dados.passos||0)} passos`:""].filter(Boolean).join(" · ");
+    const nome=mine?"{{EU}}":"{{PAR}}", treinou=L.some(r=>TREINOS.includes(r.tipo));
+    return `<div class="quem"><h5><span class="dot" style="background:var(--${mine?"her":"him"})"></span>${nome}<span class="pill ${treinou?"ok":""}" style="margin-left:auto">${treinou?"treinou":"sem treino"}</span></h5>
+      ${resumo?`<div class="small muted" style="margin-bottom:4px">${resumo}</div>`:""}
+      <div class="glass card" style="padding:4px 12px;margin:0">${linhas.join("")||`<div class="linha muted">Nada registrado neste dia.</div>`}</div></div>`;
+  };
+  sheet(`<div class="dia"><h4>${esc(titulo)}</h4>${bloco(true)}${PAR?bloco(false):""}<button class="btn ghost" data-close style="margin-top:14px">Fechar</button></div>`);
+}
+
+/* ---------- água: garrafa de 2 L com escala de copos de 250 ml ---------- */
+function garrafaSvg(p){
+  const topo=30, base=98, h=(base-topo)*Math.max(0,Math.min(1,p));
+  return `<svg class="garrafa" viewBox="0 0 52 104" aria-hidden="true"><defs><clipPath id="gfClip"><path d="M19 4h14v10c0 4 11 8 11 18v62a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V32c0-10 11-14 11-18z"/></clipPath></defs>
+    <rect class="nivel" clip-path="url(#gfClip)" x="0" y="${base-h}" width="52" height="${h+6}"/>
+    ${[1,2,3,4,5,6,7].map(i=>`<line class="tq" x1="8" x2="${i%2?14:18}" y1="${base-(base-topo)*i/8}" y2="${base-(base-topo)*i/8}"/>`).join("")}
+    <path class="cont" d="M19 4h14v10c0 4 11 8 11 18v62a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V32c0-10 11-14 11-18z"/><path class="cont" d="M18 4h16"/></svg>`;
+}
+function desenharAgua(){
+  const box=$("#agua"); if(!box) return;
+  const c=st.water, esc8=(n)=>Array.from({length:AGUA_META},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+  box.innerHTML=`${garrafaSvg(c/AGUA_META)}
+    <div><div><span class="qt">${fmt1(c*.25)} L</span> <span class="small muted">de 2 L</span></div>
+      <div class="esc" aria-hidden="true">${esc8(Math.min(c,AGUA_META))}</div>
+      <div class="small muted">${c>=AGUA_META?"Meta do dia batida":`Faltam ${fmt1((AGUA_META-c)*.25)} L`}${PAR?` · {{PAR}}: ${fmt1(par.agua*.25)} L`:""}</div>
+      ${PAR?`<div class="esc par" aria-hidden="true">${esc8(Math.min(par.agua,AGUA_META))}</div>`:""}</div>
+    <div class="bts"><button class="mais" data-agua="1">+ 250 ml</button><button class="menos" data-agua="-1" ${c?"":"disabled"} aria-label="Tirar 250 ml">− 250 ml</button></div>`;
+}
+function mudarAgua(d){
+  const n=Math.max(0,Math.min(AGUA_MAX,st.water+d)); if(n===st.water) return;
+  const bateu=st.water<AGUA_META&&n>=AGUA_META; st.water=n; desenharAgua(); salvarAgua();
+  toast(bateu?"Meta de água batida!":d>0?`+250 ml · ${fmt1(n*.25)} L hoje`:`${fmt1(n*.25)} L hoje`);
+}
 function miniatura(file,max=640,q=.72){return new Promise(res=>{
   if(!file){res(null);return}
   const img=new Image(),u=URL.createObjectURL(file);
@@ -977,7 +1202,7 @@ function pace(sec,km){if(!km)return "–";const p=sec/km;return Math.floor(p/60)
 function mealTot(m){const it=m.items||[];return {k:it.reduce((a,i)=>a+(+i.kcal||0),0),p:it.reduce((a,i)=>a+(+i.proteina||0),0),c:it.reduce((a,i)=>a+(+i.carbo||0),0),g:it.reduce((a,i)=>a+(+i.gordura||0),0)}}
 function render(){
   const C=calc(), eat=st.meals.reduce((a,m)=>a+mealTot(m).k,0);
-  $("#days").innerHTML=DAYS.map((d,i)=>`<div class="${i===TODAY?'on':''}">${d}<b>${SEMANA[i].getDate()}</b></div>`).join("");
+  desenharCal();
   {const h=new Date().getHours();$("#saud").textContent=h<5?"Boa noite,":h<12?"Bom dia,":h<18?"Boa tarde,":"Boa noite,";}
   $("#hojeTxt").textContent=AGORA.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"}).replace(/^./,c=>c.toUpperCase());
   $("#iaPill").textContent=sampleFn||IA_SERV?"IA + TACO":"Tabela TACO";
@@ -985,8 +1210,8 @@ function render(){
   $("#ringSvg").innerHTML=arc(75,60,pj,"#FF5E7E",13)+arc(75,41,pl,"#C6F432",13)+
     `<text x="75" y="72" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="20" fill="#F4F4F6">${Math.round((pj+pl)/2*100)}%</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#9A9AA6">do dia</text>`;
   $("#duoScore").textContent=Math.round((pj+pl)/2*100)+"% juntos";
-  $("#legend").innerHTML=`<div class="who"><b><span class="dot" style="background:var(--her)"></span>{{EU}}</b><span>${fmt(eat)} / ${fmt(C.meta)} kcal</span><span>${st.done?"treinou":"treino pendente"} · ${fmt(st.stepsJ)} passos · água ${st.water}/8</span></div>
-    <div class="who"><b><span class="dot" style="background:var(--him)"></span>{{PAR}}</b><span>${fmt(par.kcal)} kcal comidas</span><span>${par.treinou?"treinou":"treino pendente"} · ${fmt(par.passos)} passos · água ${par.agua}/8</span></div>`;
+  $("#legend").innerHTML=`<div class="who"><b><span class="dot" style="background:var(--her)"></span>{{EU}}</b><span>${fmt(eat)} / ${fmt(C.meta)} kcal</span><span>${st.done?"treinou":"treino pendente"} · ${fmt(st.stepsJ)} passos · água ${fmt1(st.water*.25)} L</span></div>
+    <div class="who"><b><span class="dot" style="background:var(--him)"></span>{{PAR}}</b><span>${fmt(par.kcal)} kcal comidas</span><span>${par.treinou?"treinou":"treino pendente"} · ${fmt(par.passos)} passos · água ${fmt1(par.agua*.25)} L</span></div>`;
   const sj=st.passosSemana?st.passosSemana.eu:[0,0,0,0,0,0,0], sl=st.passosSemana?st.passosSemana.par:[0,0,0,0,0,0,0]; const mx=Math.max(10000,...sj,...sl)*1.1;
   $("#stepBars").innerHTML=sj.map((v,i)=>`<div class="d ${i===TODAY?'today':''}"><i class="a" style="height:${v/mx*100}%;color:var(--her)"></i><i class="b" style="height:${sl[i]/mx*100}%;color:var(--him)"></i></div>`).join("");
   const actD=par.ativo;
@@ -1017,9 +1242,7 @@ function render(){
   $("#macro").innerHTML=[["Proteína",sum("p"),mp,"var(--her)"],["Carbo",sum("c"),mc,"var(--him)"],["Gordura",sum("g"),mg,"var(--warn)"]].map(([n,v,m,c])=>`<div>${n}<b>${fmt(v)}/${m} g</b><i><span style="width:${Math.min(100,v/m*100)}%;background:${c}"></span></i></div>`).join("");
   $("#meals").innerHTML=st.meals.length?st.meals.map((m,i)=>`<button class="glass meal" data-meal="${i}"><div class="thumb" style="${m.img?`background-image:url(${m.img})`:''}">${m.img?'':I[m.ic]}</div>
     <div class="t"><b>${esc(m.n)}${m.ai?`<span class="ai">IA · ${m.ai}</span>`:''}</b><small>${esc((m.items||[]).map(x=>x.nome).join(", "))}</small><span class="edit-h">toque para editar</span></div><div class="k"><b>${fmt(mealTot(m).k)}</b>kcal</div></button>`).join(""):`<p class="muted small">Nenhuma refeição hoje. Use Foto, Áudio ou Escrever.</p>`;
-  $("#cups").innerHTML=Array.from({length:8},(_,i)=>`<button class="${i<st.water?'full':''}" data-cup="${i}" aria-label="Copo ${i+1}"><i></i></button>`).join("");
-  $("#waterTxt").textContent=`${fmt1(st.water*0.25)} de 2 L`;
-  $("#parAgua").textContent=`{{PAR}}: ${par.agua} de 8`;
+  desenharAgua();
   $("#parMeals").innerHTML=par.refeicoes.length?par.refeicoes.map(m=>`<div class="glass meal"><div class="thumb" style="${fotoOk(m.img)?`background-image:url(${fotoOk(m.img)})`:''}">${fotoOk(m.img)?'':I.bowl}</div><div class="t"><b>${esc(m.n||"Refeição")}</b><small>${esc((m.items||[]).map(x=>x.nome).join(", "))}</small></div><div class="k"><b>${fmt(mealTot(m).k)}</b>kcal</div></div>`).join("")
     :`<p class="muted small">Nada registrado ainda hoje.</p>`;
   // treino
@@ -1041,7 +1264,7 @@ function render(){
   // feed
   $("#feed").innerHTML=feed.length?feed.map((p,i)=>`<div class="glass post"><div class="row"><span class="av ${p.w}" style="width:32px;height:32px;font-size:.8rem">${p.mine?"{{EI}}":"{{PI}}"}</span><div><b style="font-size:.88rem">${p.n}</b><div class="small muted">${p.t}</div></div></div><p>${esc(p.x)}</p>`+
     (p.run?`<div class="runstats"><div><b>${fmt1(p.run.dist)}</b><small>km</small></div><div><b>${dur(p.run.secs)}</b><small>tempo</small></div><div><b>${pace(p.run.secs,p.run.dist)}</b><small>ritmo /km</small></div><div><b>${fmt(p.run.kcal)}</b><small>kcal</small></div></div>`:"")+
-    (p.img?`<div class="proof" style="background-image:url(${p.img})"><span>${I.check}treino comprovado</span></div>`:"")+
+    (p.img?`<div class="proof" style="background-image:url(${p.img})"><span class="${p.tag.cls||""}">${I[p.tag.ic]}${esc(p.tag.txt)}</span></div>`:"")+
     `</div>`).join(""):`<p class="muted small">Ainda não há atividades nesta semana. Treinos, corridas, refeições e incentivos de vocês aparecem aqui.</p>`;
   // perfil
   const L=imcLabel(C.imc);
@@ -1049,13 +1272,14 @@ function render(){
     ["Foco",{perder:"Perder gordura",ganhar:"Ganhar massa",ambos:"Os dois"}[P.foco]],["Meta diária",fmt(C.meta)+" kcal"],["Alimentação",P.dieta.join(", ")],
     ["Lesões",P.lesoes.join(", ")+(P.lesaoTxt&&!P.lesoes.includes("Nenhuma")?" ("+P.lesaoTxt+")":"")],["Treino",`${P.dias}× por semana, ${P.tempo} min`]].map(([a,b])=>`<div class="kv"><span>${a}</span><b style="text-align:right;max-width:60%">${esc(b)}</b></div>`).join("");
 }
-function go(n){talvezSalvarPlano();if(n!=="chat")phone.classList.remove("teclado");$$(".screen").forEach(s=>s.hidden=s.id!=="s-"+n);$$(".nav button[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===n));$("#s-"+n).scrollTop=0;if(n==="chat")chatAbrir()}
+let telaAntes="hoje";
+function go(n){talvezSalvarPlano();if(n!=="chat"){phone.classList.remove("teclado");telaAntes=n}phone.classList.toggle("emchat",n==="chat");$$(".screen").forEach(s=>s.hidden=s.id!=="s-"+n);$$(".nav button[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===n));$("#s-"+n).scrollTop=0;if(n==="chat")chatAbrir()}
 
 /* ---------- folhas ---------- */
 function sheet(html){const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div class="box"><div class="grab"></div>${html}</div>`;
   d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]")){stopDict();d.remove()}});phone.appendChild(d);return d}
 function closeSheets(){stopDict();$$(".sheet,.ob,.sysalert").forEach(s=>s.remove())}
-function stopDict(){try{dict&&dict.active()&&dict.stop()}catch(e){}}
+function stopDict(){try{dict&&dict.active()&&(dict.cancel?dict.cancel():dict.stop())}catch(e){}}
 
 /* ---------- IA de alimentação ---------- */
 function guessMeal(){const h=new Date().getHours();return h<10?"Café da manhã":h<15?"Almoço":h<19?"Lanche":"Jantar"}
@@ -1175,6 +1399,7 @@ function audioFlow(){
   const mb=d.querySelector("#micBtn");
   if(mb) mb.onclick=()=>{ if(dict.active()){dict.stop()} else {dict.start().catch(e=>{const m=d.querySelector("#micTxt"); if(m) m.textContent=e.code==="not_granted"?"Microfone não permitido. Escreva abaixo.":"Não deu para gravar agora. Escreva abaixo."})} };
   d.querySelector("#calc").onclick=async()=>{
+    if(dict&&dict.ocupado&&dict.ocupado()){toast("Espere terminar de transcrever o áudio");return}
     if(dict&&dict.active()) await dict.stop();
     const t=d.querySelector("#speech").value.trim();
     if(!t){toast("Fale ou escreva o que você comeu");return}
@@ -1965,9 +2190,15 @@ document.addEventListener("click",e=>{
   if(t.dataset.tab){st.tab=t.dataset.tab;render();return}
   if(t.dataset.act==="texto"){textFlow();return}
   if(t.dataset.act==="plus"){const d=sheet(`<h4>Registrar</h4><div class="small muted" style="margin-bottom:12px">O que você quer adicionar?</div>
-      <div class="addways"><button class="glass" data-k="foto"><span class="ic p">${I.camera}</span>Foto da refeição</button><button class="glass" data-k="audio"><span class="ic m">${I.mic}</span>Áudio da refeição</button><button class="glass" data-k="treino"><span class="ic t">${I.dumbbell}</span>Treino de hoje</button></div>
+      <div class="addways seis"><button class="glass" data-k="foto"><span class="ic p">${I.camera}</span>Foto da refeição</button><button class="glass" data-k="audio"><span class="ic m">${I.mic}</span>Áudio da refeição</button><button class="glass" data-k="texto"><span class="ic t">${I.pen}</span>Escrever refeição</button>
+      <button class="glass" data-k="agua"><span class="ic m">${I.drop}</span>Copo de água</button><button class="glass" data-k="treino"><span class="ic p">${I.dumbbell}</span>Treino de hoje</button><button class="glass" data-k="corrida"><span class="ic t">${I.run}</span>Corrida ou caminhada</button></div>
       <button class="btn ghost" data-close>Fechar</button>`);
-    d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;d.remove();if(k==="foto"){go("comer");photoPicker()}else if(k==="audio"){go("comer");audioFlow()}else go("treinar")});return}
+    d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;d.remove();if(k==="foto"){go("comer");photoPicker()}else if(k==="audio"){go("comer");audioFlow()}else if(k==="texto"){go("comer");textFlow()}
+      else if(k==="agua"){mudarAgua(1)}else if(k==="corrida"){st.tab="run";render();go("treinar")}else go("treinar")});return}
+  if(t.dataset.agua){mudarAgua(+t.dataset.agua);return}
+  if(t.dataset.act==="aguaWidget"){aguaWidgetFlow();return}
+  if(t.dataset.calm){mudarMes(+t.dataset.calm);return}
+  if(t.dataset.dia){diaFlow(t.dataset.dia);return}
   if(t.dataset.split){st.split=t.dataset.split;if(st.split!=="custom")st.plan=null;render();if(st.split==="custom")toast("Toque em um dia para escolher os músculos");return}
   if(t.dataset.min){P.tempo=+t.dataset.min;render();toast(`${P.tempo} min: ${Math.max(2,Math.round(P.tempo/10))} exercícios por treino`);return}
   if(t.dataset.cnt){P.dias=Math.min(6,Math.max(2,P.dias+ +t.dataset.cnt));if(st.split==="custom")st.split="abc";st.plan=null;render();return}
@@ -1975,7 +2206,6 @@ document.addEventListener("click",e=>{
   if(t.dataset.exo){exOptions(t.dataset.exo);return}
   if(t.dataset.exd){exDetalhe(t.dataset.exd);return}
   if(t.dataset.meal!==undefined){editMeal(+t.dataset.meal);return}
-  if(t.dataset.cup!==undefined){const i=+t.dataset.cup;st.water=(i+1===st.water)?i:i+1;render();salvarAgua();if(st.water===8)toast("Meta de água batida!");return}
   if(t.dataset.cheer!==undefined){if(!PAR){toast("Forme a dupla no Perfil para mandar incentivos");return}const txt=t.textContent;salvarReg("incentivo",{texto:txt}).then(ok=>{if(ok)toast(`Enviado para {{PAR}}: "${txt}"`)});return}
   if(t.id==="finish"&&!st.done){proofFlow();return}
   if(t.dataset.act==="streakLog"){logWorkout();return}
@@ -2088,6 +2318,7 @@ $("#chatForm").addEventListener("submit",e=>{e.preventDefault();chatEnviar($("#c
 $("#chatIn").addEventListener("input",chatAltura);
 $("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();chatEnviar(e.target.value)}});
 $("#chatMic").addEventListener("click",()=>{if(!dict)return;if(dict.active())dict.stop();else dict.start().catch(e=>toast(e&&e.code==="not_granted"?"Microfone não permitido. Use o teclado.":"Não deu para gravar agora."))});
+$("#chatFechar").addEventListener("click",()=>{stopDict();$("#chatIn").blur();go(telaAntes)});
 $("#chatNovo").addEventListener("click",()=>{CHAT.msgs=[];CHAT.erro="";chatGuardar();chatDesenhar()});
 /* teclado do iPhone: o app encolhe para a área que sobra acima do teclado; ao fechar, volta ao normal */
 {const vv=window.visualViewport;
