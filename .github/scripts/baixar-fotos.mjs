@@ -10,24 +10,31 @@ const nomes = [...new Set([...src.matchAll(/C\("((?:[^"\\]|\\.)+)"/g)].map((m) =
 const slug = (f) => f.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\.[a-z0-9]+$/i, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 fs.mkdirSync("fotos", { recursive: true });
 const falhas = [];
+const espera = (ms) => new Promise((s) => setTimeout(s, ms));
 let ok = 0;
 for (const f of nomes) {
   const destino = `fotos/${slug(f)}.webp`;
   if (fs.existsSync(destino)) { ok++; continue; }
   const api = "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|mime&iiurlwidth=960&titles=" + encodeURIComponent("File:" + f);
   try {
-    const j = await (await fetch(api, { headers: { "User-Agent": UA } })).json();
+    let j = null;
+    for (let t = 0; t < 5 && !j; t++) {
+      const ra = await fetch(api, { headers: { "User-Agent": UA } });
+      const tx = await ra.text();
+      try { j = JSON.parse(tx); } catch { console.log("Commons pediu calma, esperando…"); await espera(8000 * (t + 1)); }
+    }
+    if (!j) { falhas.push(`${f}: Commons não respondeu`); continue; }
     const pg = Object.values(j.query?.pages ?? {})[0];
     const info = pg?.imageinfo?.[0];
     if (!info) { falhas.push(`${f}: não existe no Commons`); continue; }
     const url = info.thumburl || info.url;
     let r;
-    for (let t = 0; t < 4; t++) { r = await fetch(url, { headers: { "User-Agent": UA } }); if (r.status !== 429) break; await new Promise((s) => setTimeout(s, 3000 * (t + 1))); }
+    for (let t = 0; t < 4; t++) { r = await fetch(url, { headers: { "User-Agent": UA } }); if (r.status !== 429) break; await espera(8000 * (t + 1)); }
     if (!r.ok) { falhas.push(`${f}: HTTP ${r.status}`); continue; }
     const buf = Buffer.from(await r.arrayBuffer());
     await sharp(buf).rotate().resize({ width: 720, height: 720, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toFile(destino);
     ok++; console.log("ok", f, "->", destino);
-    await new Promise((s) => setTimeout(s, 400));
+    await espera(2500);
   } catch (e) { falhas.push(`${f}: ${e.message}`); }
 }
 console.log(`\n${ok} de ${nomes.length} fotos no repositório.`);
