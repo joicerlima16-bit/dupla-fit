@@ -1,6 +1,6 @@
 name: Diagnóstico da IA
 
-# Só lê: busca os registros recentes da função "analisar" no Supabase e manda uma foto
+# Só lê (09/12): busca os registros recentes da função "analisar" no Supabase e manda uma foto
 # de comida de teste para o Gemini, para ver se a análise de foto funciona. Não muda nada.
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Registros da função analisar (últimas 24 h)
         run: |
-          FIM=$(date -u +%Y-%m-%dT%H:%M:%SZ); INI=$(date -u -d '-23 hours' +%Y-%m-%dT%H:%M:%SZ)
+          FIM=$(date -u +%Y-%m-%dT%H:%M:%SZ); INI=$(date -u -d "-23 hours" +%Y-%m-%dT%H:%M:%SZ)
           q() { curl -sS -G "https://api.supabase.com/v1/projects/$PROJECT_REF/analytics/endpoints/logs" \
                   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                   --data-urlencode "sql=$1" --data-urlencode "iso_timestamp_start=$INI" --data-urlencode "iso_timestamp_end=$FIM"; }

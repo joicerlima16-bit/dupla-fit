@@ -1,0 +1,39 @@
+name: Baixar fotos dos aparelhos
+
+# Copia as fotos livres do Wikimedia Commons usadas em exercicios.js para a pasta fotos/
+# e faz commit na mesma branch. Roda quando exercicios.js ou o script mudam, ou à mão.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**", "main"]
+    paths: ["exercicios.js", ".github/scripts/baixar-fotos.mjs", ".github/workflows/fotos.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fotos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar sharp
+        run: |
+          mkdir -p "$RUNNER_TEMP/sh" && cd "$RUNNER_TEMP/sh" && npm init -y >/dev/null && npm install sharp@0.34 --no-audit --no-fund
+          echo "NODE_PATH=$RUNNER_TEMP/sh/node_modules" >> "$GITHUB_ENV"
+      - name: Baixar
+        run: |
+          ln -s "$RUNNER_TEMP/sh/node_modules" node_modules
+          node .github/scripts/baixar-fotos.mjs
+          rm node_modules
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fotos
+          if git diff --cached --quiet; then echo "Nada novo."; exit 0; fi
+          git commit -m "Fotos dos aparelhos copiadas do Wikimedia Commons"
+          for t in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
