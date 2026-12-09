@@ -1,6 +1,6 @@
 name: Diagnóstico da IA
 
-# Só lê: busca os registros recentes da função "analisar" no Supabase e manda uma foto
+# Só lê (09/12): busca os registros recentes da função "analisar" no Supabase e manda uma foto
 # de comida de teste para o Gemini, para ver se a análise de foto funciona. Não muda nada.
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Registros da função analisar (últimas 24 h)
         run: |
-          FIM=$(date -u +%Y-%m-%dT%H:%M:%SZ); INI=$(date -u -d '-23 hours' +%Y-%m-%dT%H:%M:%SZ)
+          FIM=$(date -u +%Y-%m-%dT%H:%M:%SZ); INI=$(date -u -d "-23 hours" +%Y-%m-%dT%H:%M:%SZ)
           q() { curl -sS -G "https://api.supabase.com/v1/projects/$PROJECT_REF/analytics/endpoints/logs" \
                   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                   --data-urlencode "sql=$1" --data-urlencode "iso_timestamp_start=$INI" --data-urlencode "iso_timestamp_end=$FIM"; }
@@ -38,5 +38,12 @@ jobs:
           echo "--- conversar"
           q "SELECT timestamp, source, event_message FROM logs WHERE (event_message LIKE '%conversar%' OR event_message LIKE '%gemini%' OR event_message LIKE '%timeout%' OR event_message LIKE '%wall%') AND event_message NOT LIKE 'OPTIONS%' ORDER BY timestamp DESC LIMIT 60" | head -c 12000; echo
 
-      - name: Foto de teste no Gemini
+      - name: Fala de teste (áudio)
+        run: |
+          sudo apt-get install -y -qq espeak-ng >/dev/null 2>&1 || true
+          espeak-ng -v pt-br -s 150 -w /tmp/fala.raw.wav "Comi dois ovos mexidos, uma fatia de pão integral e um copo de suco de laranja de duzentos mililitros" || true
+          ffmpeg -loglevel error -y -i /tmp/fala.raw.wav -ac 1 -ar 16000 /tmp/fala.wav 2>/dev/null || cp /tmp/fala.raw.wav /tmp/fala.wav 2>/dev/null || true
+          ls -la /tmp/fala.wav || true
+
+      - name: Foto e áudio de teste no Gemini
         run: node .github/scripts/teste-foto.mjs

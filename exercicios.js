@@ -499,9 +499,12 @@ function animar(svg,ex){
 const TODOS=Object.entries(LIB).flatMap(([m,a])=>a.map(x=>({...x,m})));
 const achar=n=>TODOS.find(x=>x.n===n);
 function cuidados(nome,flags){const r=REGRAS[nome]||{};return flags.filter(f=>r[f]).map(f=>({f,lesao:LNOME[f],...r[f],fonte:FONTES[r[f].f]}))}
-const fotoUrl=(f,w=640)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f.replace(/ /g,"_"))+"?width="+w;
+/* as fotos ficam copiadas em fotos/ (workflow "Baixar fotos dos aparelhos"); o Commons é só reserva */
+const fotoSlug=f=>f.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\.[a-z0-9]+$/i,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+const fotoUrl=f=>"fotos/"+fotoSlug(f)+".webp";
+const fotoCommons=(f,w=960)=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f.replace(/ /g,"_"))+"?width="+w;
 const fotoPagina=f=>"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(f.replace(/ /g,"_"));
 const LIC={"CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY-SA 2.0":"https://creativecommons.org/licenses/by-sa/2.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/","CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/"};
 
-window.EXERCICIOS={solve,mixPose,ik,dir,Lseg:L,miniatura,thumb,ilustracao,camadas,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoPagina,LIC};
+window.EXERCICIOS={solve,mixPose,ik,dir,Lseg:L,miniatura,thumb,ilustracao,camadas,LIB,REGRAS,FONTES,MNOME,LESAO,LNOME,AN,TODOS,achar,cuidados,animar,frame,fotoUrl,fotoCommons,fotoPagina,LIC};
 })();

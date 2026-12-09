@@ -1,5 +1,6 @@
 // Dupla Fit · função "analisar": manda a foto ou o texto da refeição para a IA (Google Gemini)
-// e devolve os alimentos em JSON. A chave da IA fica só aqui no servidor (segredo GEMINI_API_KEY).
+// e devolve os alimentos em JSON. Também transcreve áudio (modo "transcrever"), porque o reconhecimento
+// de fala do Safari não funciona no app instalado na tela inicial do iPhone. A chave da IA fica só aqui no servidor (segredo GEMINI_API_KEY).
 // Só funciona para quem está logado no app.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
@@ -24,7 +25,7 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 const usos = new Map<string, number[]>();
 function dentroDoLimite(id: string) {
   const agora = Date.now(), lista = (usos.get(id) ?? []).filter((t) => agora - t < 60 * 60e3);
-  if (lista.length >= 40) return false;
+  if (lista.length >= 80) return false;
   lista.push(agora); usos.set(id, lista); return true;
 }
 
@@ -40,21 +41,38 @@ Deno.serve(async (req) => {
   if (!dentroDoLimite(quem.user.id)) return json({ erro: "limite" }, 429);
 
   const corpo = await req.json().catch(() => null);
-  const prompt = typeof corpo?.prompt === "string" ? corpo.prompt.slice(0, 80000) : "";
-  const imagem = typeof corpo?.imagem === "string" && /^[A-Za-z0-9+/=]+$/.test(corpo.imagem) && corpo.imagem.length < 6_000_000 ? corpo.imagem : null;
-  if (!prompt) return json({ erro: "vazio" }, 400);
+  const transcrever = corpo?.modo === "transcrever";
+  const b64ok = (v: unknown, max: number) => typeof v === "string" && v.length < max && /^[A-Za-z0-9+/=]+$/.test(v) ? v : null;
+  const imagem = b64ok(corpo?.imagem, 6_000_000);
+  const audio = transcrever ? b64ok(corpo?.audio, 8_000_000) : null;
+  const TIPOS_AUDIO = ["audio/wav", "audio/mp4", "audio/aac", "audio/mpeg", "audio/mp3", "audio/ogg", "audio/webm", "audio/flac"];
+  const audioTipo = TIPOS_AUDIO.includes(corpo?.audioTipo) ? corpo.audioTipo : "audio/wav";
+  const prompt = transcrever
+    ? 'Transcreva exatamente o que a pessoa fala neste áudio, em português do Brasil, com pontuação. Escreva números com algarismos (ex.: "2 ovos", "200 ml"). Não resuma nem acrescente nada. Se não houver fala, devolva texto vazio. Responda só com JSON: {"texto":"..."}'
+    : typeof corpo?.prompt === "string" ? corpo.prompt.slice(0, 80000) : "";
+  if (!prompt || (transcrever && !audio)) return json({ erro: "vazio" }, 400);
 
   const parts: unknown[] = [{ text: prompt }];
-  if (imagem) parts.push({ inline_data: { mime_type: "image/jpeg", data: imagem } });
-  const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
+  if (imagem && !transcrever) parts.push({ inline_data: { mime_type: "image/jpeg", data: imagem } });
+  if (audio) parts.push({ inline_data: { mime_type: audioTipo, data: audio } });
+  // Pensar pouco deixa a resposta bem mais rápida (a foto levava de 17 a 36 s com o padrão).
+  const corpoPara = (modelo: string, comPensar: boolean) => JSON.stringify({
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      temperature: 0.2, responseMimeType: "application/json",
+      ...(comPensar && modelo.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: transcrever ? "minimal" : "low" } } : {}),
+    },
+  });
 
   let ultimo = 0;
   const agora = Date.now();
   const ordem = [...MODELOS.filter((m) => (lotadoAte.get(m) ?? 0) < agora), ...MODELOS.filter((m) => (lotadoAte.get(m) ?? 0) >= agora)];
   for (const modelo of ordem) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body,
+    const chamar = (comPensar: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY }, body: corpoPara(modelo, comPensar),
     });
+    let r = await chamar(true);
+    if (r.status === 400 && modelo.startsWith("gemini-3")) { console.warn("gemini 400 com thinkingLevel, tentando sem", modelo, (await r.text()).slice(0, 160)); r = await chamar(false); }
     if (r.status === 404 || r.status === 503 || r.status === 500) {
       console.warn("gemini", modelo, r.status); ultimo = r.status;
       lotadoAte.set(modelo, Date.now() + (r.status === 404 ? 24 * 60 : 10) * 60e3);
@@ -67,7 +85,7 @@ Deno.serve(async (req) => {
     try {
       const limpo = texto.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
       const resultado = JSON.parse(limpo);
-      console.log("ok", modelo, imagem ? "foto" : "texto", Array.isArray(resultado?.itens) ? resultado.itens.length + " itens" : "");
+      console.log("ok", modelo, transcrever ? "audio" : imagem ? "foto" : "texto", Array.isArray(resultado?.itens) ? resultado.itens.length + " itens" : "");
       return json({ resultado, modelo });
     } catch {
       console.warn("gemini formato", modelo, texto.slice(0, 200)); ultimo = 422; continue;
