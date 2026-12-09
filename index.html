@@ -395,6 +395,7 @@ input[type=range]{width:100%;accent-color:var(--him)}
 .donegrid div{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:.88rem}
 .donegrid .ok{color:var(--ok);font-weight:800;font-size:.78rem} .donegrid .no{color:var(--muted);font-size:.78rem}
 .steps{display:grid;gap:10px;margin:6px 0 14px;counter-reset:st}
+.stepsc{counter-reset:st} .stepsc .steps{counter-reset:none}
 .steps div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:.88rem}
 .steps div::before{counter-increment:st;content:counter(st);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:rgba(198,244,50,.14);color:var(--him)}
 .steps small{display:block;color:var(--muted);font-size:.76rem}
@@ -451,6 +452,7 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .chat-vazio .boas{display:flex;gap:12px;align-items:flex-start}
 .chat-vazio .boas .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(198,244,50,.14);color:var(--him);flex:none}
 .chat-vazio .boas .ic .ico{width:22px;height:22px}
+.chat-vazio .boas .bolhaic{background:none} .bolhaic svg{width:40px;height:38px} .bolhaic .b{fill:var(--him);stroke:none} .bolhaic .r{fill:none;stroke:#101010;stroke-width:3;stroke-linecap:round} .bolhaic .m{fill:#101010}
 .chat-vazio p{margin:0;font-size:.88rem;color:var(--muted)} .chat-vazio p b{color:var(--ink)}
 .sugs{display:grid;gap:8px}
 .sugs button{text-align:left;font-size:.84rem;padding:11px 14px;border-radius:16px;font-weight:600;background:#17171C;border:1px solid rgba(255,255,255,.10)}
@@ -481,9 +483,6 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .bolha .r{fill:none;stroke:#101010;stroke-width:3;stroke-linecap:round}
 .bolha .m{fill:#101010}
 .bolha:active{transform:scale(.92)}
-.bolha.oi{animation:aceno .9s ease-in-out 2}
-@keyframes aceno{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}}
-@media (prefers-reduced-motion:reduce){.bolha.oi{animation:none}}
 .phone.emchat .nav,.phone.emchat .bolha,.phone.teclado .bolha{display:none}
 .phone.emchat #s-chat{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .chat-fechar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--ink)}
@@ -499,9 +498,9 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 .cal .topo button .ico{width:16px;height:16px}
 .cal .sem,.cal .grade{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .cal .sem span{font-size:.62rem;color:var(--muted);font-weight:700;padding-bottom:4px}
-.cal .grade button,.cal .grade span{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;font-size:.78rem;font-weight:600;color:var(--ink)}
-.cal .grade .fut{color:rgba(255,255,255,.28)}
-.cal .grade .hj{background:var(--him);color:#111}
+.cal .grade>button,.cal .grade>span{height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;font-size:.78rem;font-weight:600;color:var(--ink)}
+.cal .grade>.fut{color:rgba(255,255,255,.28)} .cal .grade>.fut .pts{visibility:hidden}
+.cal .grade>.hj{background:var(--him);color:#111}
 .cal .grade .pts{display:flex;gap:3px}
 .cal .grade .pts i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.22)}
 .cal .grade .pts i.e.on{background:var(--her);box-shadow:none}
@@ -942,6 +941,7 @@ const REG={meus:[],par:[]};
 const par={kcal:0,agua:0,passos:0,ativo:0,treinou:false,refeicoes:[]};
 const TREINOS=["treino","corrida","caminhada"];
 const AGUA_MAX=16, AGUA_META=8; /* copos de 250 ml */
+const litros=c=>(c*.25).toLocaleString("pt-BR",{maximumFractionDigits:2});
 const fotoOk=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<400000?v:null;
 function quando(r){
   const d=new Date(r.criado_em), dias=Math.round((new Date(HOJE)-new Date(r.dia))/864e5);
@@ -1065,11 +1065,11 @@ function diaFlow(dia){
     L.filter(r=>r.tipo==="refeicao").forEach(r=>{const D=r.dados||{},img=fotoOk(D.img),k=mealTot(D).k;kc+=k;
       linhas.push(`<div class="linha"><span class="th" style="${img?`background-image:url(${img})`:""}">${img?"":I.bowl}</span><div><b>${esc(nomeRefeicao(D,r.criado_em))}</b><small>${hora(r)} · ${esc((D.items||[]).map(x=>x.nome).join(", "))}</small></div><span class="k"><b>${fmt(k)}</b> kcal</span></div>`)});
     const ag=L.find(r=>r.tipo==="agua"), ps=L.find(r=>r.tipo==="passos");
-    const resumo=[kc?`${fmt(kc)} kcal comidas`:"",ag?`água ${fmt1((+ag.dados.copos||0)*.25)} L`:"",ps?`${fmt(+ps.dados.passos||0)} passos`:""].filter(Boolean).join(" · ");
+    const resumo=[kc?`${fmt(kc)} kcal comidas`:"",ag?`água ${litros(+ag.dados.copos||0)} L`:"",ps?`${fmt(+ps.dados.passos||0)} passos`:""].filter(Boolean).join(" · ");
     const nome=mine?"{{EU}}":"{{PAR}}", treinou=L.some(r=>TREINOS.includes(r.tipo));
     return `<div class="quem"><h5><span class="dot" style="background:var(--${mine?"her":"him"})"></span>${nome}<span class="pill ${treinou?"ok":""}" style="margin-left:auto">${treinou?"treinou":"sem treino"}</span></h5>
       ${resumo?`<div class="small muted" style="margin-bottom:4px">${resumo}</div>`:""}
-      <div class="glass card" style="padding:4px 12px;margin:0">${linhas.join("")||`<div class="linha muted">Nada registrado neste dia.</div>`}</div></div>`;
+      <div class="glass card" style="padding:4px 12px;margin:0">${linhas.join("")||`<div class="linha muted">Nenhum treino ou refeição registrado.</div>`}</div></div>`;
   };
   sheet(`<div class="dia"><h4>${esc(titulo)}</h4>${bloco(true)}${PAR?bloco(false):""}<button class="btn ghost" data-close style="margin-top:14px">Fechar</button></div>`);
 }
@@ -1086,16 +1086,16 @@ function desenharAgua(){
   const box=$("#agua"); if(!box) return;
   const c=st.water, esc8=(n)=>Array.from({length:AGUA_META},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
   box.innerHTML=`${garrafaSvg(c/AGUA_META)}
-    <div><div><span class="qt">${fmt1(c*.25)} L</span> <span class="small muted">de 2 L</span></div>
+    <div><div><span class="qt">${litros(c)} L</span> <span class="small muted">de 2 L</span></div>
       <div class="esc" aria-hidden="true">${esc8(Math.min(c,AGUA_META))}</div>
-      <div class="small muted">${c>=AGUA_META?"Meta do dia batida":`Faltam ${fmt1((AGUA_META-c)*.25)} L`}${PAR?` · {{PAR}}: ${fmt1(par.agua*.25)} L`:""}</div>
+      <div class="small muted">${c>=AGUA_META?"Meta do dia batida":`Faltam ${litros(AGUA_META-c)} L`}${PAR?` · {{PAR}}: ${litros(par.agua)} L`:""}</div>
       ${PAR?`<div class="esc par" aria-hidden="true">${esc8(Math.min(par.agua,AGUA_META))}</div>`:""}</div>
     <div class="bts"><button class="mais" data-agua="1">+ 250 ml</button><button class="menos" data-agua="-1" ${c?"":"disabled"} aria-label="Tirar 250 ml">− 250 ml</button></div>`;
 }
 function mudarAgua(d){
   const n=Math.max(0,Math.min(AGUA_MAX,st.water+d)); if(n===st.water) return;
   const bateu=st.water<AGUA_META&&n>=AGUA_META; st.water=n; desenharAgua(); salvarAgua();
-  toast(bateu?"Meta de água batida!":d>0?`+250 ml · ${fmt1(n*.25)} L hoje`:`${fmt1(n*.25)} L hoje`);
+  toast(bateu?"Meta de água batida!":d>0?`+250 ml · ${litros(n)} L hoje`:`${litros(n)} L hoje`);
 }
 function miniatura(file,max=640,q=.72){return new Promise(res=>{
   if(!file){res(null);return}
@@ -1210,8 +1210,8 @@ function render(){
   $("#ringSvg").innerHTML=arc(75,60,pj,"#FF5E7E",13)+arc(75,41,pl,"#C6F432",13)+
     `<text x="75" y="72" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="20" fill="#F4F4F6">${Math.round((pj+pl)/2*100)}%</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#9A9AA6">do dia</text>`;
   $("#duoScore").textContent=Math.round((pj+pl)/2*100)+"% juntos";
-  $("#legend").innerHTML=`<div class="who"><b><span class="dot" style="background:var(--her)"></span>{{EU}}</b><span>${fmt(eat)} / ${fmt(C.meta)} kcal</span><span>${st.done?"treinou":"treino pendente"} · ${fmt(st.stepsJ)} passos · água ${fmt1(st.water*.25)} L</span></div>
-    <div class="who"><b><span class="dot" style="background:var(--him)"></span>{{PAR}}</b><span>${fmt(par.kcal)} kcal comidas</span><span>${par.treinou?"treinou":"treino pendente"} · ${fmt(par.passos)} passos · água ${fmt1(par.agua*.25)} L</span></div>`;
+  $("#legend").innerHTML=`<div class="who"><b><span class="dot" style="background:var(--her)"></span>{{EU}}</b><span>${fmt(eat)} / ${fmt(C.meta)} kcal</span><span>${st.done?"treinou":"treino pendente"} · ${fmt(st.stepsJ)} passos · água ${litros(st.water)} L</span></div>
+    <div class="who"><b><span class="dot" style="background:var(--him)"></span>{{PAR}}</b><span>${fmt(par.kcal)} kcal comidas</span><span>${par.treinou?"treinou":"treino pendente"} · ${fmt(par.passos)} passos · água ${litros(par.agua)} L</span></div>`;
   const sj=st.passosSemana?st.passosSemana.eu:[0,0,0,0,0,0,0], sl=st.passosSemana?st.passosSemana.par:[0,0,0,0,0,0,0]; const mx=Math.max(10000,...sj,...sl)*1.1;
   $("#stepBars").innerHTML=sj.map((v,i)=>`<div class="d ${i===TODAY?'today':''}"><i class="a" style="height:${v/mx*100}%;color:var(--her)"></i><i class="b" style="height:${sl[i]/mx*100}%;color:var(--him)"></i></div>`).join("");
   const actD=par.ativo;
@@ -1529,7 +1529,7 @@ function exDetalhe(name){
     <p>${esc(c.fonte.ref)}</p><p>${esc(c.fonte.resumo)}</p><p><a href="${c.fonte.url}" target="_blank" rel="noopener">Abrir o estudo</a></p></details>`;
   const minha=APAR[name], cf=x.foto; const il=EXS.ilustracao(x);
   const fotoHtml=minha?`<div class="foto"><img src="${minha.foto}" alt="Aparelho na academia"><div class="cred">Foto tirada por ${minha.dono===USER?.id?"você":"{{PAR}}"} na academia.</div></div>`
-    :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" alt="${esc(x.ap)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
+    :cf?`<div class="foto"><img src="${EXS.fotoUrl(cf.f)}" data-f="${esc(cf.f)}" alt="${esc(x.ap)}" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=window.EXERCICIOS.fotoCommons(this.dataset.f)}else{this.parentNode.innerHTML='<div class=semfoto>Não consegui carregar a foto agora. Confira a internet.</div>'}"><div class="cred">Foto: ${esc(cf.a)} · <a href="${EXS.LIC[cf.l]||EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">${esc(cf.l)}</a> · <a href="${EXS.fotoPagina(cf.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>. Pode ser de outra marca que a da sua academia.</div></div>`
     :`<div class="foto"><div class="semfoto">Ainda não há foto livre deste aparelho. Tire uma na academia e ela fica salva aqui para vocês dois.</div></div>`;
   const d=sheet(`<div class="exd"><h4>${esc(name)}</h4><div class="small muted">${esc(x.m)} · ${sets(x.m)} · ${esc(x.ap)}</div>
     ${il?`<div class="iluA" role="img" aria-label="Animação da execução de ${esc(name)}">${EXS.camadas(il)}<span class="fase"><b class="a">início</b><b class="b">fim</b></span></div>
@@ -1560,7 +1560,7 @@ function biblioteca(grupo){
   grupo=grupo||Object.keys(LIB)[0];
   const d=sheet(`<h4>Exercícios e aparelhos</h4><div class="small muted">Toque em um exercício para ver a animação, os músculos, a foto do aparelho e os cuidados.</div>
     <div class="libg">${Object.keys(LIB).map(g=>`<button data-g="${g}" aria-pressed="${g===grupo}">${g}</button>`).join("")}</div>
-    <div>${LIB[grupo].map(x=>{const ev=blocked(x), aj=ajustes(x.n).length;return `<button class="libi" data-n="${esc(x.n)}"><span class="exth">${EXS.thumb(EXS.achar(x.n)||{})}</span><span class="exth">${APAR[x.n]?`<img src="${APAR[x.n].foto}" alt="">`:x.foto?`<img src="${EXS.fotoUrl(x.foto.f,240)}" alt="" loading="lazy">`:""}</span><span><b>${esc(x.n)}</b><small>${esc(x.ap||"")}${ev?' · <span style="color:var(--her)">evitar pela sua lesão</span>':aj?' · <span style="color:var(--warn)">com ajuste</span>':""}</small></span></button>`}).join("")}</div>
+    <div>${LIB[grupo].map(x=>{const ev=blocked(x), aj=ajustes(x.n).length;return `<button class="libi" data-n="${esc(x.n)}"><span class="exth">${EXS.thumb(EXS.achar(x.n)||{})}</span><span class="exth">${APAR[x.n]?`<img src="${APAR[x.n].foto}" alt="">`:x.foto?`<img src="${EXS.fotoUrl(x.foto.f)}" alt="" loading="lazy">`:""}</span><span><b>${esc(x.n)}</b><small>${esc(x.ap||"")}${ev?' · <span style="color:var(--her)">evitar pela sua lesão</span>':aj?' · <span style="color:var(--warn)">com ajuste</span>':""}</small></span></button>`}).join("")}</div>
     <button class="btn ghost" data-close>Fechar</button>`);
   d.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{d.remove();biblioteca(b.dataset.g)});
   d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{d.remove();exDetalhe(b.dataset.n)});
@@ -2072,6 +2072,64 @@ async function avisosUI(box){
 }
 
 /* ---------- atalho do app Saúde ---------- */
+const TOKEN_K=()=>"duplafit-token-"+(USER&&USER.id);
+/* água pelo widget do iPhone: atalho do app Atalhos (botão na tela de widgets) + widget opcional do Scriptable */
+async function aguaWidgetFlow(){
+  if(!USER){toast("Entre na sua conta primeiro");return}
+  const {data:t}=await sb.from("tokens_atalho").select("criado_em,usado_em").eq("dono",USER.id).maybeSingle();
+  const copia=(rot,val,id,pre)=>`<div class="glass card" style="padding:10px 12px;margin:6px 0"><div class="small muted">${rot}</div><div style="display:flex;gap:8px;align-items:${pre?"flex-start":"center"}">${pre?`<pre id="${id}" style="flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.66rem;margin:0;max-height:140px;overflow:auto">${esc(val)}</pre>`:`<code id="${id}" style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:.74rem">${esc(val)}</code>`}<button class="pill him" data-copiar="${id}">copiar</button></div></div>`;
+  const d=sheet(`<h4>Água no widget do iPhone</h4>
+    <div class="small muted">O iPhone não deixa um app da tela inicial (como o Dupla Fit) criar widget próprio. O jeito grátis é usar o app <b>Atalhos</b>, que já vem no iPhone: você cria um atalho "Beber água" e coloca o widget dos Atalhos na tela de widgets (a que aparece ao deslizar a tela inicial para o lado). Um toque soma 250 ml aqui no app, sem abrir nada.</div>
+    <div id="wgCod" class="stepsc"></div>
+    <div class="glass card small" style="margin-top:10px" id="wgEstado">${t?"Você já tem um código de atalho (o mesmo do atalho do Saúde).":"Você ainda não tem um código de atalho."}</div>
+    <button class="btn" id="wgGerar">${t?"Ver passos com o meu código":"Criar meu código"}</button>
+    <button class="btn ghost" data-close>Fechar</button>`);
+  const ligaCopiar=()=>d.querySelectorAll("[data-copiar]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(d.querySelector("#"+b.dataset.copiar).textContent);b.textContent="copiado"}catch(e){toast("Toque e segure o texto para copiar")}});
+  const passos=tok=>{
+    const script=`// Dupla Fit · widget de água (Scriptable)
+const URL="${SUPA_URL}/rest/v1/rpc/agua_hoje", KEY="${SUPA_KEY}", TOKEN="${tok}";
+const r=new Request(URL); r.method="POST"; r.headers={apikey:KEY,"Content-Type":"application/json"}; r.body=JSON.stringify({token:TOKEN});
+let d={copos:0,meta:8}; try{d=await r.loadJSON()}catch(e){}
+const L=c=>(c*0.25).toFixed(2).replace(".",",")+" L";
+const w=new ListWidget(); w.backgroundColor=new Color("#0E0E12");
+const a=w.addText("ÁGUA HOJE"); a.font=Font.boldSystemFont(11); a.textColor=new Color("#4AA8FF");
+w.addSpacer(4);
+const q=w.addText(L(d.copos||0)); q.font=Font.boldSystemFont(26); q.textColor=Color.white();
+const m=w.addText("de 2 L"); m.font=Font.systemFont(12); m.textColor=new Color("#9A9AA6");
+if(d.par_nome){w.addSpacer(6); const p=w.addText(d.par_nome+": "+L(d.par_copos||0)); p.font=Font.mediumSystemFont(12); p.textColor=new Color("#C6F432")}
+w.url="shortcuts://run-shortcut?name="+encodeURIComponent("Beber água");
+w.refreshAfterDate=new Date(Date.now()+15*60e3);
+Script.setWidget(w); Script.complete();`;
+    d.querySelector("#wgCod").innerHTML=`<div class="steps" style="margin-top:12px">
+        <div><span>No app <b>Atalhos</b>, toque em <b>+</b> e dê o nome <b>Beber água</b>.<small>Toque no ícone do atalho para escolher a gota e a cor azul.</small></span></div>
+        <div><span>Adicione <b>Obter Conteúdo do URL</b> com este endereço:</span></div>
+      </div>
+      ${copia("Endereço (URL)",SUPA_URL+"/rest/v1/rpc/atalho_agua","wgUrl")}
+      <div class="steps"><div><span>Toque em <b>Mostrar Mais</b>. Método: <b>POST</b>. Em <b>Cabeçalhos</b>, adicione <b>apikey</b> com o valor abaixo:</span></div></div>
+      ${copia("Valor do cabeçalho apikey",SUPA_KEY,"wgKey")}
+      <div class="steps"><div><span>Em <b>Corpo da Solicitação</b>, escolha <b>JSON</b> e adicione 2 campos:<small><b>token</b> (Texto): o código abaixo · <b>copos</b> (Número): 1</small></span></div></div>
+      ${copia("Seu código (token)",tok,"wgTok")}
+      <div class="steps">
+        <div><span>Adicione <b>Mostrar Notificação</b> e coloque nela o <b>Conteúdo do URL</b>.<small>Assim, a cada toque aparece "Água hoje: 1,25 L de 2 L".</small></span></div>
+        <div><span>Toque em ▶ para testar. Deve somar 250 ml aqui no app.</span></div>
+        <div><span>Na tela de widgets, toque e segure num espaço vazio › <b>Editar</b> › <b>Adicionar Widget</b> › <b>Atalhos</b>. Escolha o tamanho pequeno e, depois, toque no widget para escolher <b>Beber água</b>.<small>No iOS 18 dá para pôr o mesmo atalho na Central de Controle e na Tela Bloqueada (Adicionar um Controle › Atalhos).</small></span></div>
+      </div>
+      <div class="lbl" style="margin-top:14px">Quer ver quanto já bebeu no widget? (opcional)</div>
+      <div class="small muted">Instale o app grátis <b>Scriptable</b> na App Store. Crie um script com o texto abaixo, depois adicione o widget do Scriptable e escolha esse script. Ele mostra o seu total e o do {{PAR}}, e tocar nele roda o "Beber água".</div>
+      ${copia("Script do widget",script,"wgScript",true)}`;
+    ligaCopiar();
+  };
+  const salvo=store.get(TOKEN_K());
+  d.querySelector("#wgGerar").onclick=()=>ocupado(d.querySelector("#wgGerar"),async()=>{
+    let tok=t&&salvo;
+    if(!tok){
+      if(t&&!(await new Promise(res=>sysAlert("Criar código novo?","Seu código não está guardado neste aparelho. Um código novo desliga o antigo: se você já montou o atalho do Saúde, troque o código nele também.","Cancelar","Criar",res)))) return;
+      const {data,error}=await sb.rpc("gerar_token_atalho"); if(error) return toast(erroPt(error));
+      tok=data; store.set(TOKEN_K(),tok);
+    }
+    d.querySelector("#wgGerar").hidden=true; d.querySelector("#wgEstado").hidden=true; passos(tok);
+  });
+}
 async function atalhoFlow(){
   const {data:t}=await sb.from("tokens_atalho").select("criado_em,usado_em").eq("dono",USER.id).maybeSingle();
   const ult=t&&t.usado_em?new Date(t.usado_em).toLocaleString("pt-BR",{weekday:"long",hour:"2-digit",minute:"2-digit"}):null;
@@ -2079,13 +2137,14 @@ async function atalhoFlow(){
   const d=sheet(`<h4>Atalho do app Saúde</h4>
     <div class="small muted">O app Atalhos do iPhone lê seus passos, as calorias em movimento e a distância no app Saúde e manda para o Dupla Fit sozinho, todo dia. Você monta uma vez, e o Davi monta no iPhone dele.</div>
     <div class="glass card small" style="margin-top:10px">${t?(ult?`Último envio: <b>${esc(ult)}</b>.`:"Código criado, mas o atalho ainda não enviou nada."):"Você ainda não criou seu código."}</div>
-    <div id="atCod"></div>
+    <div id="atCod" class="stepsc"></div>
     <button class="btn" id="atGerar">${t?"Criar código novo":"Criar meu código"}</button>
     <div class="small muted" style="margin-top:6px">${t?"Criar um código novo desliga o antigo. Aí é só trocar o código no atalho.":"O código é só seu. Não mande para ninguém."}</div>
     <button class="btn ghost" data-close>Fechar</button>`);
   const ligaCopiar=()=>d.querySelectorAll("[data-copiar]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(d.querySelector("#"+b.dataset.copiar).textContent);b.textContent="copiado"}catch(e){toast("Toque e segure o texto para copiar")}});
   d.querySelector("#atGerar").onclick=()=>ocupado(d.querySelector("#atGerar"),async()=>{
     const {data:tok,error}=await sb.rpc("gerar_token_atalho"); if(error) return toast(erroPt(error));
+    store.set(TOKEN_K(),tok);
     d.querySelector("#atGerar").hidden=true;
     d.querySelector("#atCod").innerHTML=`<div class="ok" style="margin-top:10px">Código criado. Ele aparece só agora: siga os passos com esta tela aberta.</div>
       <div class="steps" style="margin-top:10px">
@@ -2256,7 +2315,7 @@ function chatDesenhar(){
   const box=$("#chatLista"); if(!box) return;
   $("#chatNovo").hidden=!CHAT.msgs.length;
   if(!CHAT.msgs.length&&!CHAT.ocupado){
-    box.innerHTML=`<div class="chat-vazio"><div class="boas"><span class="ic">${I.chat}</span><p><b>Oi, ${esc(NOMES.EU)}!</b> Pergunte sobre o que comer, quanto treinar ou como encaixar um doce no dia. Eu vejo sua meta e o que você já registrou hoje.</p></div>
+    box.innerHTML=`<div class="chat-vazio"><div class="boas"><span class="ic bolhaic">${$("#chatBolha").innerHTML}</span><p><b>Oi, ${esc(NOMES.EU)}!</b> Pergunte sobre o que comer, quanto treinar ou como encaixar um doce no dia. Eu vejo sua meta e o que você já registrou hoje.</p></div>
       <div class="sugs">${SUGS.map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
     box.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>chatEnviar(b.dataset.sug));
     return;
