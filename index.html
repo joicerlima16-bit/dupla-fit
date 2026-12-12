@@ -261,6 +261,7 @@ input[type=range]{width:100%;accent-color:var(--him)}
 .opts button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:14px;border-radius:20px;border:1.5px solid transparent}
 .opts button[aria-pressed="true"]{border-color:var(--him)}
 .opts .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;background:rgba(255,255,255,.08)}
+.opts button.noic{grid-template-columns:1fr}
 .opts b{display:block} .opts small{color:var(--muted)}
 .bmi{position:relative;height:12px;border-radius:9px;margin:16px 0 6px;background:linear-gradient(90deg,#5BA8FF 0 18%,var(--ok) 18% 52%,var(--warn) 52% 72%,var(--her) 72%)}
 .bmi .mk{position:absolute;top:-6px;width:4px;height:24px;border-radius:3px;background:#fff;transform:translateX(-50%)}
@@ -270,6 +271,16 @@ input[type=range]{width:100%;accent-color:var(--him)}
 .seg{display:flex;padding:4px;border-radius:16px;background:rgba(255,255,255,.06);margin-bottom:12px}
 .seg button{flex:1;padding:9px;border-radius:12px;font-size:.82rem;font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
+.conta-l{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.conta-l .cn{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:.72rem;font-weight:700}
+.conta-l b{display:block;font-size:.9rem}.conta-l small{display:block;color:var(--muted);font-size:.76rem;line-height:1.35;margin-top:2px}
+.conta-l em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.conta-t{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 0}.conta-t b{font-size:1.2rem;color:var(--him)}
+.fontes p{font-size:.76rem;color:var(--muted);margin:0 0 8px;line-height:1.4}.fontes b{color:var(--ink)}.fontes a{color:var(--him)}
+.linkbtn{background:none;border:0;color:var(--him);font:inherit;font-size:.84rem;font-weight:600;margin-top:8px;padding:4px;cursor:pointer}
+.dieta-res .dl{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.84rem;align-items:center}
+.dieta-res .dl span:nth-child(2){color:var(--muted);font-size:.78rem}.dieta-res .dl b{text-align:right;min-width:44px}
+.dieta-res .dl.tot{border-bottom:0;font-weight:700}.dieta-res .dl.tot b{color:var(--him)}
 .summary .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:.88rem}
 .summary .kv:last-child{border-bottom:0} .summary .kv span{color:var(--muted)}
 
@@ -973,31 +984,52 @@ function aplicarQtd(it,txt){const v=parseFloat(String(txt).replace(",","."))||0;
 const srcTag=it=>it.taco?`<span class="src taco" title="${esc(TACO[it.taco][0])}">TACO</span>`:(+it.kcal?`<span class="src ia">estimativa</span>`:`<span class="src ia">sem dados, edite</span>`);
 /* ---------- estado ---------- */
 const P={sexo:"F",idade:27,altura:165,peso:68,desejado:62,meses:6,foco:"perder",
-  dieta:["Nenhuma"],refeicoes:4,naoCome:"",lesoes:["Nenhuma"],lesaoTxt:"",tempo:60,nivel:"Intermediária",dias:4};
+  dieta:["Nenhuma"],refeicoes:4,naoCome:"",lesoes:["Nenhuma"],lesaoTxt:"",tempo:60,nivel:"Intermediária",dias:4,rotina:"sentado",dietaHoje:"",conf:false};
 const st={
   meals:[],
   health:false, stepsJ:0, activeJ:0, tab:"gym", runs:[], water:0, rem:false, remMin:90, done:false, streak:0, split:"abc", plan:null, excl:new Set(), swap:{}
 };
 let feed=[];
 
-/* ---------- cálculos ---------- */
+/* ---------- cálculos (só fórmulas publicadas; nenhuma estimativa por IA) ----------
+   1) Gasto em repouso: Mifflin-St Jeor (Mifflin et al., Am J Clin Nutr 1990;51:241-7).
+   2) Dia a dia fora da academia: fator de atividade nas faixas do IOM (Dietary Reference Intakes for Energy, 2005).
+   3) Musculação: MET 3,5 (Compendium 2024, código 02054, "vários exercícios, 8-15 repetições"); conta só o que passa do repouso (MET-1).
+   4) Perder: 7.700 kcal por kg (Wishnofsky 1958), déficit no máximo 750 kcal/dia e mínimo de 1.200 (mulher) / 1.500 kcal (homem)
+      (diretriz AHA/ACC/TOS 2013, Jensen et al., Circulation 2014).
+   5) Ganhar: 5 a 15% acima da manutenção conforme a experiência (Iraki et al., Sports 2019).
+   6) Proteína: 1,6 g/kg (Morton et al., Br J Sports Med 2018); 2,0 g/kg no déficit (ISSN, Jäger et al. 2017). */
+const ROTINA={sentado:[1.2,"Sentado a maior parte do dia","escritório, estudo, carro"],
+  empe:[1.4,"Em pé ou andando parte do dia","professora, vendedor, cuida da casa"],
+  pesado:[1.6,"Trabalho físico pesado","obra, entregas a pé, carregar peso"]};
+const SURPLUS={Iniciante:.15,"Intermediária":.10,"Avançada":.05};
 function calc(){
   const h=P.altura/100, imc=P.peso/(h*h), imcG=P.desejado/(h*h);
   const minS=18.5*h*h, maxS=24.9*h*h;
   const pace=(P.desejado-P.peso)/(P.meses*4.345);
   const tmb=10*P.peso+6.25*P.altura-5*P.idade+(P.sexo==="F"?-161:5);
-  const gasto=tmb*(1.3+P.dias*0.05);
-  let aj=0;
-  if(P.foco==="perder") aj=Math.max(-750,Math.min(-250,pace*7700/7));
-  else if(P.foco==="ganhar") aj=Math.min(450,Math.max(200,pace*7700/7));
-  else aj=-200;
-  return {imc,imcG,minS,maxS,pace,meta:Math.round((gasto+aj)/10)*10};
+  const fator=(ROTINA[P.rotina]||ROTINA.sentado)[0];
+  const diaADia=tmb*fator;
+  const treino=(3.5-1)*P.peso*(P.tempo/60)*P.dias/7;
+  const gasto=diaADia+treino;
+  const piso=P.sexo==="F"?1200:1500;
+  let aj=0, tipo="manter", limitado=false;
+  const querPerder=P.desejado<P.peso-0.2;
+  if((P.foco==="perder"||P.foco==="ambos")&&querPerder){
+    tipo="perder"; const teto=P.foco==="ambos"?500:750;
+    aj=pace*7700/7; if(aj<-teto){aj=-teto;limitado=true}
+    if(gasto+aj<piso){aj=Math.min(0,piso-gasto);limitado=true}
+  } else if(P.foco==="ganhar"){tipo="ganhar"; aj=gasto*(SURPLUS[P.nivel]||.10)}
+  const meta=Math.round((gasto+aj)/10)*10;
+  const ritmoReal=tipo==="perder"?aj*7/7700:pace;
+  return {imc,imcG,minS,maxS,pace,tmb,fator,diaADia,treino,gasto,aj,tipo,limitado,piso,ritmoReal,meta};
 }
+function metaProt(){return Math.round(P.peso*(calc().tipo==="perder"?2.0:1.6))}
 function imcLabel(v){return v<18.5?["abaixo do peso","warn"]:v<25?["saudável","ok"]:v<30?["sobrepeso","warn"]:["obesidade","her"]}
 function paceInfo(p){const a=Math.abs(p);
   if(a<0.05) return ["manter o peso","ok"];
   if(p<0) return a<=1?[`perder ${fmt1(a)} kg por semana, um ritmo seguro`,"ok"]:[`perder ${fmt1(a)} kg por semana, rápido demais. Tente um prazo maior`,"her"];
-  return a<=0.5?[`ganhar ${fmt1(a)} kg por semana, um ritmo seguro`,"ok"]:[`ganhar ${fmt1(a)} kg por semana, que tende a virar gordura. Tente um prazo maior`,"warn"];}
+  return a<=P.peso*.005+.001?[`ganhar ${fmt1(a)} kg por semana, um ritmo seguro`,"ok"]:[`ganhar ${fmt1(a)} kg por semana, que tende a virar gordura. Tente um prazo maior`,"warn"];}
 
 /* ---------- biblioteca de exercícios ----------
    Vem de exercicios.js: músculos da free-exercise-db, cuidados por lesão só com fonte citada,
@@ -1254,6 +1286,8 @@ function acharTaco(txt){
     sc-=e.ws.length*.08;
     if(sc>bs){bs=sc;best=e.k}
   }
+  /* a TACO só tem macarrão cru: usar o cru para um prato de macarrão pronto multiplicaria as calorias por 2,5 */
+  if(best&&/^macarrao, trigo, cru/.test(semAc(TACO[best][0]).toLowerCase())&&!/\bcrus?\b|seco/.test(t)) return null;
   return bs>=3?best:null;
 }
 const UNID=[[/colher(es)? de (cha|cafe)/,5,"colher de chá","colheres de chá"],[/colher(es)? de servir/,45,"colher de servir","colheres de servir"],[/colher(es)?( de sopa)?/,25,"colher de sopa","colheres de sopa"],[/concha/,90,"concha","conchas"],[/fatia/,25,"fatia","fatias"],[/copo/,200,"copo","copos"],[/xicara/,160,"xícara","xícaras"],[/prato/,150,"prato","pratos"],[/pedaco/,60,"pedaço","pedaços"],[/escumadeira/,80,"escumadeira","escumadeiras"],[/pote/,170,"pote","potes"],[/lata/,350,"lata","latas"]];
@@ -1358,7 +1392,7 @@ function render(){
   $("#kGoal").textContent=fmt(C.meta); $("#kLeft").textContent=fmt(Math.max(0,C.meta-eat));
   $("#kcalRing").innerHTML=arc(55,42,eat/C.meta,corVar("--her"),11)+`<text x="55" y="60" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="16" fill="#F4F4F6">${fmt(eat)}</text>`;
   const sum=k=>st.meals.reduce((a,m)=>a+mealTot(m)[k],0);
-  const mp=Math.round(P.peso*(P.foco==="perder"?1.8:2)), mc=Math.round(C.meta*.45/4), mg=Math.round(C.meta*.25/9);
+  const mp=metaProt(), mc=Math.round(C.meta*.45/4), mg=Math.round(C.meta*.25/9);
   $("#macro").innerHTML=[["Proteína",sum("p"),mp,"var(--her)"],["Carbo",sum("c"),mc,"var(--him)"],["Gordura",sum("g"),mg,"var(--warn)"]].map(([n,v,m,c])=>`<div>${n}<b>${fmt(v)}/${m} g</b><i><span style="width:${Math.min(100,v/m*100)}%;background:${c}"></span></i></div>`).join("");
   $("#meals").innerHTML=st.meals.length?st.meals.map((m,i)=>`<button class="glass meal" data-meal="${i}"><div class="thumb" style="${m.img?`background-image:url(${m.img})`:''}">${m.img?'':I[m.ic]}</div>
     <div class="t"><b>${esc(m.n)}${m.ai?`<span class="ai">IA · ${m.ai}</span>`:''}</b><small>${esc((m.items||[]).map(x=>x.nome).join(", "))}</small><span class="edit-h">toque para editar</span></div><div class="k"><b>${fmt(mealTot(m).k)}</b>kcal</div></button>`).join(""):`<p class="muted small">Nenhuma refeição hoje. Use Foto, Áudio ou Escrever.</p>`;
@@ -1388,9 +1422,10 @@ function render(){
     `</div>`).join(""):`<p class="muted small">Ainda não há atividades nesta semana. Treinos, corridas, refeições e incentivos de vocês aparecem aqui.</p>`;
   // perfil
   const L=imcLabel(C.imc);
-  $("#profSum").innerHTML=[["Altura",P.altura+" cm"],["Peso atual",fmt1(P.peso)+" kg"],["IMC atual",fmt1(C.imc)+" · "+L[0]],["Peso desejado",fmt1(P.desejado)+" kg"],["Prazo",P.meses+" meses"],
+  $("#profSum").innerHTML=[["Sexo e idade",(P.sexo==="F"?"Feminino":"Masculino")+", "+P.idade+" anos"],["Altura",P.altura+" cm"],["Peso atual",fmt1(P.peso)+" kg"],["IMC atual",fmt1(C.imc)+" · "+L[0]],["Peso desejado",fmt1(P.desejado)+" kg"],["Prazo",P.meses+" meses"],
     ["Foco",{perder:"Perder gordura",ganhar:"Ganhar massa",ambos:"Os dois"}[P.foco]],["Meta diária",fmt(C.meta)+" kcal"],["Alimentação",P.dieta.join(", ")],
-    ["Lesões",P.lesoes.join(", ")+(P.lesaoTxt&&!P.lesoes.includes("Nenhuma")?" ("+P.lesaoTxt+")":"")],["Treino",`${P.dias}× por semana, ${P.tempo} min`]].map(([a,b])=>`<div class="kv"><span>${a}</span><b style="text-align:right;max-width:60%">${esc(b)}</b></div>`).join("");
+    ["Lesões",P.lesoes.join(", ")+(P.lesaoTxt&&!P.lesoes.includes("Nenhuma")?" ("+P.lesaoTxt+")":"")],["Treino",`${P.dias}× por semana, ${P.tempo} min`],["Fora da academia",(ROTINA[P.rotina]||ROTINA.sentado)[1]]].map(([a,b])=>`<div class="kv"><span>${a}</span><b style="text-align:right;max-width:60%">${esc(b)}</b></div>`).join("")+`<button class="linkbtn" data-conta style="margin-top:10px">Ver a conta da meta e as fontes</button>`;
+  const vc=$("#profSum [data-conta]"); if(vc) vc.onclick=verConta;
 }
 let telaAntes="hoje";
 function go(n){talvezSalvarPlano();if(n!=="chat"){phone.classList.remove("teclado");telaAntes=n}phone.classList.toggle("emchat",n==="chat");$$(".screen").forEach(s=>s.hidden=s.id!=="s-"+n);$$(".nav button[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===n));$("#s-"+n).scrollTop=0;if(n==="chat")chatAbrir()}
@@ -1533,65 +1568,126 @@ function textFlow(){
   d.querySelector("#txGo").onclick=()=>{const t=d.querySelector("#tx").value.trim(); if(!t){toast("Escreva o que você comeu");return} d.querySelector("#txGo").hidden=true;analyze(d,{kind:"texto",text:t})};
 }
 
+/* ---------- conta das calorias, com fonte ---------- */
+const FONTES=[
+  ["Mifflin-St Jeor","Mifflin MD et al. A new predictive equation for resting energy expenditure. Am J Clin Nutr 1990;51:241-7","https://pubmed.ncbi.nlm.nih.gov/2305711/"],
+  ["Precisão da fórmula","Frankenfield D et al. J Am Diet Assoc 2005;105:775-89 (erro de até 10% em cerca de 8 a cada 10 pessoas)","https://pubmed.ncbi.nlm.nih.gov/15883556/"],
+  ["Fatores de atividade","Institute of Medicine. Dietary Reference Intakes for Energy, 2005 (faixas sedentária 1,0–1,39, pouco ativa 1,4–1,59, ativa 1,6–1,89)","https://nap.nationalacademies.org/catalog/10490"],
+  ["Gasto da musculação","Herrmann SD et al. 2024 Adult Compendium of Physical Activities, código 02054 (3,5 MET)","https://pacompendium.com/conditioning-exercise"],
+  ["Limites do déficit","Jensen MD et al. Diretriz AHA/ACC/TOS 2013 para sobrepeso e obesidade, Circulation 2014 (déficit de 500 a 750 kcal; 1.200–1.500 kcal mulheres, 1.500–1.800 homens)","https://pubmed.ncbi.nlm.nih.gov/24222017/"],
+  ["7.700 kcal por kg","Wishnofsky M. Am J Clin Nutr 1958;6:542-6. Hall KD et al. Lancet 2011 mostra que a perda real desacelera com o tempo","https://pubmed.ncbi.nlm.nih.gov/21872751/"],
+  ["Superávit para ganhar massa","Iraki J et al. Sports 2019;7:154 (10–20% acima da manutenção; avançados 5–10%)","https://pubmed.ncbi.nlm.nih.gov/31247944/"],
+  ["Proteína","Morton RW et al. Br J Sports Med 2018 (1,6 g/kg). Jäger R et al. J Int Soc Sports Nutr 2017 (até 2,0 g/kg)","https://pubmed.ncbi.nlm.nih.gov/28698222/"],
+  ["Calorias dos alimentos","Tabela Brasileira de Composição de Alimentos (TACO), NEPA/Unicamp, 4ª ed.","https://www.nepa.unicamp.br/taco/"]];
+const numBRk=v=>fmt(Math.round(v));
+function contaHTML(C){
+  const R=ROTINA[P.rotina]||ROTINA.sentado, sx=P.sexo==="F"?"− 161 (mulher)":"+ 5 (homem)";
+  const linha=(n,t,v,f)=>`<div class="conta-l"><span class="cn">${n}</span><div><b>${t}</b><small>${f}</small></div><em>${v}</em></div>`;
+  let aj="";
+  if(C.tipo==="perder") aj=linha(5,"Déficit para perder peso",`−${numBRk(-C.aj)}`,
+    `${fmt1(Math.abs(C.pace))} kg por semana × 7.700 kcal ÷ 7 dias = ${numBRk(Math.abs(C.pace)*1100)} kcal${C.limitado?`. Passou do limite seguro (máximo ${P.foco==="ambos"?500:750} kcal por dia e nunca abaixo de ${fmt(C.piso)} kcal), então ficou em ${numBRk(-C.aj)}. Nesse ritmo você perde cerca de ${fmt1(Math.abs(C.ritmoReal))} kg por semana e chega em ${fmt1(P.desejado)} kg em uns ${Math.ceil((P.peso-P.desejado)/Math.max(.05,Math.abs(C.ritmoReal))/4.345)} meses`:""}. Fonte: Wishnofsky 1958 e diretriz AHA/ACC/TOS 2013.`);
+  else if(C.tipo==="ganhar") aj=linha(5,"Superávit para ganhar massa",`+${numBRk(C.aj)}`,`${Math.round((SURPLUS[P.nivel]||.1)*100)}% acima do gasto, pela sua experiência (${P.nivel.toLowerCase()}). Ganho esperado: ${fmt1(P.peso*.0025)} a ${fmt1(P.peso*.005)} kg por semana. Fonte: Iraki et al. 2019.`);
+  else aj=linha(5,"Sem déficit nem superávit","0",P.foco==="ambos"?"Seu peso desejado é igual ao atual: a meta é manter o peso e treinar para trocar gordura por músculo.":"Seu peso desejado não pede mudança de peso.");
+  return `<div class="conta">
+    ${linha(1,"Gasto em repouso",numBRk(C.tmb),`Fórmula Mifflin-St Jeor: 10 × ${fmt1(P.peso)} kg + 6,25 × ${P.altura} cm − 5 × ${P.idade} anos ${sx}`)}
+    ${linha(2,"Dia a dia fora da academia",numBRk(C.diaADia),`${numBRk(C.tmb)} × ${String(R[0]).replace(".",",")} (${R[1].toLowerCase()}), faixa do IOM 2005`)}
+    ${linha(3,"Musculação, média por dia",`+${numBRk(C.treino)}`,`(3,5 − 1) MET × ${fmt1(P.peso)} kg × ${String(P.tempo/60).replace(".",",")} h × ${P.dias} dias ÷ 7. MET do Compendium 2024. Caminhadas e corridas que você registrar contam à parte`)}
+    ${linha(4,"Gasto total estimado",numBRk(C.gasto),"soma de 2 e 3")}
+    ${aj}
+    <div class="conta-t"><span>Meta por dia</span><b>${fmt(C.meta)} kcal</b></div>
+    <p class="small muted" style="margin:10px 0 0">Proteína: ${metaProt()} g por dia (${C.tipo==="perder"?"2,0":"1,6"} g por kg). Toda fórmula erra um pouco de pessoa para pessoa. Se em 3 semanas a balança não andar como o esperado, refaça o questionário com o peso novo.</p></div>`;
+}
+function fontesHTML(){return `<div class="fontes">${FONTES.map(([a,b,u])=>`<p><b>${a}.</b> ${b}. <a href="${u}" target="_blank" rel="noopener">abrir</a></p>`).join("")}</div>`}
+function verConta(){const C=calc();sheet(`<h4>Como chegamos em ${fmt(C.meta)} kcal</h4><div class="small muted" style="margin-bottom:8px">Só fórmulas publicadas. Nada aqui é estimado por IA.</div>${contaHTML(C)}<div class="lbl" style="margin-top:14px">Fontes</div>${fontesHTML()}<button class="btn ghost" data-close>Fechar</button>`)}
+/* dieta de hoje: lida pela TACO, linha por linha ("Almoço: arroz 150, feijão 1 concha") */
+function lerDieta(txt){
+  const itens=[];
+  String(txt||"").split(/\n+/).forEach(l=>{l=l.replace(/^\s*[^:,\d]{2,25}:\s*/,"").trim(); if(l) itens.push(...lerTexto(l))});
+  const tot=itens.reduce((a,i)=>{a.k+=+i.kcal||0;a.p+=+i.proteina||0;return a},{k:0,p:0});
+  return {itens,tot,semTaco:itens.filter(i=>!i.taco)};
+}
+function dietaHTML(D,C){
+  if(!D.itens.length) return "";
+  const dif=C?Math.round(D.tot.k-C.meta):0, prot=metaProt();
+  return `<div class="glass card dieta-res"><div class="ehead" style="grid-template-columns:1fr auto auto"><span>Alimento</span><span>quantidade</span><span style="text-align:right">kcal</span></div>
+    ${D.itens.map(i=>`<div class="dl"><span>${esc(i.nome)} ${i.taco?`<span class="src taco">TACO</span>`:`<span class="src ia">não achei</span>`}</span><span>${esc(i.porcao||fmt(i.g)+" g")}</span><b>${i.taco?fmt(i.kcal):"–"}</b></div>`).join("")}
+    <div class="dl tot"><span>Total do dia</span><span>${fmt(D.tot.p)} g proteína</span><b>${fmt(D.tot.k)} kcal</b></div>
+    ${D.semTaco.length?`<p class="small" style="color:var(--warn);margin:8px 0 0">${D.semTaco.length} ${D.semTaco.length>1?"itens":"item"} sem dado na TACO não entra${D.semTaco.length>1?"m":""} na soma. Escreva de outro jeito (ex.: "pão francês 1") ou com a quantidade em gramas.</p>`:""}
+    ${C?`<p class="small" style="margin:10px 0 0">Comparado à sua meta de <b>${fmt(C.meta)} kcal</b>: hoje você come <b>${fmt(Math.abs(dif))} kcal ${dif>0?"a mais":"a menos"}</b>${Math.abs(dif)<100?", praticamente na meta":""}${D.semTaco.length?" (sem contar o que não achei)":""}. Proteína: ${fmt(D.tot.p)} de ${prot} g${D.tot.p<prot*.8?`, faltam uns ${fmt(prot-D.tot.p)} g`:""}.</p>`:""}</div>`;
+}
+
 /* ---------- questionário ---------- */
 function onboarding(next){
   closeSheets();
   const o=document.createElement("div");o.className="ob";phone.appendChild(o);
-  let step=0; const N=8;
+  let step=0; const N=9; let dieta=lerDieta(P.dietaHoje);
   const chipSet=(key,opts,single)=>`<div class="chips">${opts.map(x=>`<button data-chip="${key}" data-v="${x}" aria-pressed="${single?P[key]===x:P[key].includes(x)}">${x}</button>`).join("")}</div>`;
   const draw=()=>{
     const C=calc(); let body="",title="",lead="";
     if(step===0){title="Vamos conhecer você";lead="Cada um responde no próprio celular. Isso define as metas de calorias e treino.";
-      body=`<div class="lbl">Sexo</div><div class="seg"><button data-sx="F" aria-pressed="${P.sexo==='F'}">Feminino</button><button data-sx="M" aria-pressed="${P.sexo==='M'}">Masculino</button></div>
-      <div class="two"><label class="field">Idade<input id="obIdade" type="number" inputmode="numeric" value="${P.idade}"></label><label class="field">Altura (cm)<input id="obAlt" type="number" inputmode="numeric" value="${P.altura}"></label></div>`}
-    if(step===1){const L=imcLabel(C.imc);title="Qual é o seu peso hoje?";lead="Use o peso da balança, de preferência pela manhã.";
+      const c=P.conf;
+      body=`<div class="lbl">Sexo</div><div class="seg"><button data-sx="F" aria-pressed="${c&&P.sexo==='F'}">Feminino</button><button data-sx="M" aria-pressed="${c&&P.sexo==='M'}">Masculino</button></div>
+      <div class="two"><label class="field">Idade<input id="obIdade" type="number" inputmode="numeric" placeholder="anos" value="${c?P.idade:""}"></label><label class="field">Altura (cm)<input id="obAlt" type="number" inputmode="numeric" placeholder="ex.: 170" value="${c?P.altura:""}"></label></div>
+      <div class="small muted" style="margin-top:6px">Sexo, idade, altura e peso entram na fórmula do gasto de energia (Mifflin-St Jeor). Com a idade errada a meta pode mudar mais de 100 kcal.</div>
+      <div class="err" id="obErr" hidden style="margin-top:10px">Preencha sexo, idade e altura para continuar.</div>`}
+    if(step===1){title="O que você come num dia normal?";lead="Escreva como você come hoje, antes de mudar nada. O app soma as calorias pela Tabela TACO e compara com a meta no final.";
+      body=`<label class="field">Uma refeição por linha<textarea id="obDieta" style="min-height:150px" placeholder="Café: 2 ovos, 1 pão francês, café com leite 200 ml&#10;Almoço: arroz 150, feijão 1 concha, frango grelhado 120&#10;Lanche: 1 banana&#10;Jantar: ...">${esc(P.dietaHoje)}</textarea></label>
+      <button class="btn ghost" id="obSomar" style="margin-top:0">Somar pela TACO</button><div id="obDietaRes">${dietaHTML(dieta)}</div>
+      <div class="small muted">Pode pular e escrever depois. Quanto mais parecido com a realidade, melhor fica o plano.</div>`}
+    if(step===2){const L=imcLabel(C.imc);title="Qual é o seu peso hoje?";lead="Use o peso da balança, de preferência pela manhã.";
       body=`<div class="big"><span class="num" id="pv">${fmt1(P.peso)}</span><span>kg</span></div><input type="range" id="obPeso" min="40" max="150" step="0.5" value="${P.peso}" aria-label="Peso">
       <div class="glass card" style="margin-top:18px"><div class="row between"><span class="muted small">Seu IMC</span><span class="pill ${L[1]}">${fmt1(C.imc)} · ${L[0]}</span></div>
       <div class="bmi"><i class="mk" style="left:${Math.min(98,Math.max(2,(C.imc-15)/25*100))}%"></i></div><div class="bmi-l"><span>15</span><span>18,5</span><span>25</span><span>30</span><span>40</span></div></div>`}
-    if(step===2){const L=imcLabel(C.imcG);title="E qual peso você quer alcançar?";lead=`Para ${P.altura} cm, a faixa saudável pelo IMC vai de ${fmt1(C.minS)} a ${fmt1(C.maxS)} kg.`;
+    if(step===3){const L=imcLabel(C.imcG);title="E qual peso você quer alcançar?";lead=`Para ${P.altura} cm, a faixa saudável pelo IMC vai de ${fmt1(C.minS)} a ${fmt1(C.maxS)} kg.`;
       const msg=L[1]==="ok"?`Ótimo. ${fmt1(P.desejado)} kg fica dentro da faixa saudável.`:C.imcG<18.5?`Atenção: ${fmt1(P.desejado)} kg fica abaixo da faixa saudável. Sugerimos no mínimo ${fmt1(C.minS)} kg.`:`${fmt1(P.desejado)} kg ainda fica acima da faixa saudável. Tudo bem como primeira etapa.`;
       body=`<div class="big"><span class="num" id="pv">${fmt1(P.desejado)}</span><span>kg</span></div><input type="range" id="obDes" min="40" max="150" step="0.5" value="${P.desejado}" aria-label="Peso desejado">
       <div class="glass card" style="margin-top:18px"><div class="row between"><span class="muted small">IMC na meta</span><span class="pill ${L[1]}">${fmt1(C.imcG)} · ${L[0]}</span></div>
       <div class="bmi"><i class="mk" style="left:${Math.min(98,Math.max(2,(C.imc-15)/25*100))}%"></i><i class="mk goal" style="left:${Math.min(98,Math.max(2,(C.imcG-15)/25*100))}%"></i></div>
       <div class="bmi-l"><span>branco: hoje</span><span style="color:var(--him)">verde: meta</span></div>
       <p style="margin:12px 0 0;font-size:.86rem;color:${L[1]==='ok'?'var(--ok)':'var(--warn)'}">${msg}</p></div>`}
-    if(step===3){const pi=paceInfo(C.pace);title="Em quanto tempo?";lead="Prazos realistas dão resultados que ficam.";
+    if(step===4){const pi=paceInfo(C.pace);title="Em quanto tempo?";lead="Prazos realistas dão resultados que ficam.";
       body=`<div class="big"><span class="num" id="pv">${P.meses}</span><span>${P.meses===1?"mês":"meses"}</span></div><input type="range" id="obMes" min="1" max="18" value="${P.meses}" aria-label="Prazo em meses">
       <div class="glass card" style="margin-top:18px"><span class="pill ${pi[1]}">${pi[1]==="ok"?"ritmo seguro":"! atenção"}</span><p style="margin:10px 0 0;font-size:.9rem">Isso significa ${pi[0]}.</p></div>`}
-    if(step===4){title="Qual é o seu foco?";lead="Dá para mudar quando quiser.";
+    if(step===5){title="Qual é o seu foco?";lead="Dá para mudar quando quiser.";
       body=`<div class="opts">${[["perder","flame","Perder gordura","Déficit de calorias + treino"],["ganhar","dumbbell","Ganhar massa","Mais proteína e calorias, treino de força"],["ambos","bolt","Os dois","Perder gordura mantendo ou ganhando músculo"]]
         .map(([k,i,a,b])=>`<button class="glass" data-foco="${k}" aria-pressed="${P.foco===k}"><span class="ic">${I[i]}</span><span><b>${a}</b><small>${b}</small></span></button>`).join("")}</div>`}
-    if(step===5){title="Como é a sua alimentação?";lead="A IA usa isso para calcular e, mais tarde, sugerir refeições.";
+    if(step===6){title="Como é a sua alimentação?";lead="Isso ajuda nas sugestões de refeição.";
       body=`<div class="lbl">Alguma restrição?</div>${chipSet("dieta",["Nenhuma","Vegetariana","Vegana","Sem lactose","Sem glúten","Low carb"])}
       <div class="lbl">Quantas refeições você faz por dia?</div><div class="counter" style="margin-bottom:14px"><button data-ref="-1" aria-label="Menos">−</button><b class="num" style="font-size:1.3rem">${P.refeicoes}</b><button data-ref="1" aria-label="Mais">+</button></div>
       <label class="field">Algo que você não come ou não gosta?<input id="obNao" value="${esc(P.naoCome)}" placeholder="Ex.: peixe, coentro"></label>`}
-    if(step===6){const af=avoidFlags();title="Você tem alguma lesão ou dor?";lead="Assim o app evita exercícios que podem piorar o problema.";
+    if(step===7){const af=avoidFlags();title="Você tem alguma lesão ou dor?";lead="Assim o app evita exercícios que podem piorar o problema.";
       const ex=MUS.flatMap(m=>LIB[m].filter(blocked).map(x=>x.n)), nAj=MUS.flatMap(m=>LIB[m].filter(x=>!blocked(x)&&ajustes(x.n).length)).length;
       body=`${chipSet("lesoes",["Nenhuma","Punho / mão","Ombro","Joelho","Coluna / lombar","Outra"])}
       <label class="field">Conte mais (opcional)<input id="obLes" value="${esc(P.lesaoTxt)}" placeholder="Ex.: bursite, cisto no punho"></label>
       ${af.length?`<div class="glass card adapt">${ex.length?`<b>Vamos tirar ${ex.length} exercício${ex.length>1?"s":""}</b>, como ${ex.slice(0,3).join(", ").toLowerCase()}, e a`:"A"}justar ${nAj} outro${nAj===1?"":"s"} para ${af.map(f=>FNAME[f]).join(" e ")}. As regras vêm de estudos de fisioterapia e biomecânica, e a fonte aparece em cada exercício.</div>`:""}
       ${P.lesoes.includes("Outra")?`<div class="glass card small">Para outras lesões o app não tem regra automática com fonte confiável. Use "Não quero fazer este" nos exercícios que incomodarem.</div>`:""}
       <div class="small muted">Isto não substitui a orientação de um médico ou fisioterapeuta.</div>`}
-    if(step===7){title="E os treinos?";lead="Com isso o app decide quantos exercícios cabem no seu dia.";
+    if(step===8){title="E os treinos?";lead="Com isso o app decide quantos exercícios cabem no seu dia.";
       body=`<div class="lbl">Quanto tempo você tem na academia?</div><div class="seg">${[30,45,60,90].map(m=>`<button data-tmin="${m}" aria-pressed="${P.tempo===m}">${m===60?"1 h":m===90?"1h30":m+" min"}</button>`).join("")}</div>
       <div class="lbl">Quantos dias por semana?</div><div class="counter" style="margin-bottom:14px"><button data-dias="-1" aria-label="Menos">−</button><b class="num" style="font-size:1.3rem">${P.dias}</b><button data-dias="1" aria-label="Mais">+</button></div>
       <div class="lbl">Sua experiência</div>${chipSet("nivel",["Iniciante","Intermediária","Avançada"],true)}
+      <div class="lbl">E fora da academia, como é o seu dia?</div><div class="opts">${Object.entries(ROTINA).map(([k,[f,a,b]])=>`<button class="glass noic" data-rot="${k}" aria-pressed="${P.rotina===k}"><span><b>${a}</b><small>${b}</small></span></button>`).join("")}</div>
       <div class="glass card small">Com ${P.tempo===60?"1 hora":P.tempo+" minutos"}, cada treino terá cerca de <b>${Math.max(2,Math.round(P.tempo/10))} exercícios</b>, começando pelos mais eficientes de cada músculo.</div>`}
-    if(step===8){title="Seu plano está pronto";lead="{{PAR}} vê suas metas da semana, mas não o seu peso, a menos que você queira.";
-      body=`<div class="glass card" style="text-align:center"><div class="small muted">Meta diária</div><div class="num" style="font-size:2.4rem;color:var(--him)">${fmt(C.meta)}</div><div class="small muted">kcal por dia</div></div>
-      <div class="glass card summary"><div class="kv"><span>Peso</span><b>${fmt1(P.peso)} → ${fmt1(P.desejado)} kg</b></div><div class="kv"><span>Ritmo</span><b>${(C.pace<0?"−":"+")+fmt1(Math.abs(C.pace))} kg/sem</b></div>
-      <div class="kv"><span>Proteína</span><b>${Math.round(P.peso*(P.foco==="perder"?1.8:2))} g por dia</b></div><div class="kv"><span>Treino</span><b>${P.dias}× por semana, ${P.tempo} min</b></div>
+    if(step===9){title="Seu plano está pronto";lead="{{PAR}} vê suas metas da semana, mas não o seu peso, a menos que você queira.";
+      body=`<div class="glass card" style="text-align:center"><div class="small muted">Meta diária</div><div class="num" style="font-size:2.4rem;color:var(--him)">${fmt(C.meta)}</div><div class="small muted">kcal por dia</div><button class="linkbtn" id="obConta">Ver a conta e as fontes</button></div>
+      ${dieta.itens.length?`<div class="lbl">Você hoje × sua meta</div>${dietaHTML(dieta,C)}`:""}
+      <div class="glass card summary"><div class="kv"><span>Peso</span><b>${fmt1(P.peso)} → ${fmt1(P.desejado)} kg</b></div><div class="kv"><span>Ritmo</span><b>${C.tipo==="manter"?"manter":(C.ritmoReal<0?"−":"+")+fmt1(Math.abs(C.tipo==="ganhar"?P.peso*.0035:C.ritmoReal))+" kg/sem"}</b></div>
+      <div class="kv"><span>Proteína</span><b>${metaProt()} g por dia</b></div><div class="kv"><span>Treino</span><b>${P.dias}× por semana, ${P.tempo} min</b></div>
       <div class="kv"><span>Cuidados</span><b>${P.lesoes.includes("Nenhuma")||!P.lesoes.length?"nenhum":esc(P.lesoes.join(", "))}</b></div></div>`}
     o.innerHTML=`<div class="prog">${Array.from({length:N+1},(_,i)=>`<i class="${i<=step?'on':''}"></i>`).join("")}</div>
       <div class="body"><h2>${title}</h2><p class="lead">${lead}</p>${body}</div>
-      <button class="btn" id="obNext">${step===N?"Começar":"Continuar"}</button>${step>0?`<button class="btn ghost" id="obBack">Voltar</button>`:`<button class="btn ghost" id="obSkip">Pular por enquanto</button>`}`;
+      <button class="btn" id="obNext">${step===N?"Começar":"Continuar"}</button>${step>0?`<button class="btn ghost" id="obBack">Voltar</button>`:P.conf?`<button class="btn ghost" id="obSkip">Pular por enquanto</button>`:""}`;
     const num=(id,key)=>{const el=o.querySelector(id);if(el)el.oninput=()=>{const v=+el.value;if(v>0)P[key]=v}};
     num("#obIdade","idade");num("#obAlt","altura");
+    const dt=o.querySelector("#obDieta"); if(dt){dt.oninput=()=>{P.dietaHoje=dt.value};
+      o.querySelector("#obSomar").onclick=()=>{dieta=lerDieta(P.dietaHoje);o.querySelector("#obDietaRes").innerHTML=dieta.itens.length?dietaHTML(dieta):`<p class="small muted">Não encontrei alimentos. Escreva um por vírgula, com a quantidade.</p>`}}
+    o.querySelectorAll("[data-rot]").forEach(b=>b.onclick=()=>{P.rotina=b.dataset.rot;draw()});
+    const oc=o.querySelector("#obConta"); if(oc) oc.onclick=verConta;
     const txt=(id,key)=>{const el=o.querySelector(id);if(el)el.oninput=()=>{P[key]=el.value}};
     txt("#obNao","naoCome");txt("#obLes","lesaoTxt");
     ["#obPeso","#obDes","#obMes"].forEach((id,ix)=>{const el=o.querySelector(id);if(!el)return;const key=["peso","desejado","meses"][ix];
       el.oninput=()=>{P[key]=+el.value;o.querySelector("#pv").textContent=key==="meses"?el.value:fmt1(+el.value)};el.onchange=()=>{draw();const n=o.querySelector(id);n&&n.focus()}});
-    o.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>{P.sexo=b.dataset.sx;draw()});
+    o.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>{P.sexo=b.dataset.sx;o.querySelectorAll("[data-sx]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
     o.querySelectorAll("[data-foco]").forEach(b=>b.onclick=()=>{P.foco=b.dataset.foco;draw()});
     o.querySelectorAll("[data-tmin]").forEach(b=>b.onclick=()=>{P.tempo=+b.dataset.tmin;draw()});
     o.querySelectorAll("[data-dias]").forEach(b=>b.onclick=()=>{P.dias=Math.min(6,Math.max(2,P.dias+ +b.dataset.dias));draw()});
@@ -1600,7 +1696,11 @@ function onboarding(next){
       if(k==="nivel"){P.nivel=v}else{let a=P[k].filter(x=>x!==v); if(!P[k].includes(v)) a.push(v);
         if(v==="Nenhuma") a=P[k].includes("Nenhuma")?[]:["Nenhuma"]; else a=a.filter(x=>x!=="Nenhuma"); P[k]=a.length?a:["Nenhuma"]}
       draw()});
-    o.querySelector("#obNext").onclick=()=>{if(step<N){step++;draw()}else{o.remove();st.plan=null;if(st.split==="custom")st.split="abc";render();if(next){next()}else{go("hoje");toast(`Meta definida: ${fmt(calc().meta)} kcal por dia`)}}};
+    o.querySelector("#obNext").onclick=()=>{
+      if(step===0){const i=+o.querySelector("#obIdade").value,a=+o.querySelector("#obAlt").value,sx=o.querySelector('[data-sx][aria-pressed="true"]');
+        if(!sx||!(i>=14&&i<=100)||!(a>=120&&a<=230)){o.querySelector("#obErr").hidden=false;return} P.idade=i;P.altura=a;P.conf=true}
+      if(step===1) dieta=lerDieta(P.dietaHoje);
+      if(step<N){step++;draw()}else{o.remove();st.plan=null;if(st.split==="custom")st.split="abc";render();if(next){next()}else{go("hoje");toast(`Meta definida: ${fmt(calc().meta)} kcal por dia`)}}};
     const bk=o.querySelector("#obBack");if(bk)bk.onclick=()=>{step--;draw()};
     const sk=o.querySelector("#obSkip");if(sk)sk.onclick=()=>{o.remove();render();if(next)next()};
   };
@@ -2074,7 +2174,8 @@ async function entrar(user,aviso,comSenha){
   let temQ=false;
   const {data:priv}=await sb.from("dados_privados").select("questionario").eq("id",user.id).maybeSingle();
   const q=priv&&priv.questionario;
-  if(q&&q.P){Object.assign(P,q.P);if(q.split)st.split=q.split;if(Array.isArray(q.plan)&&q.plan.length===7)st.plan=q.plan;if(Array.isArray(q.excl))st.excl=new Set(q.excl);if(q.swap&&typeof q.swap==="object")st.swap=q.swap;temQ=true}
+  let refazer=false;
+  if(q&&q.P){refazer=!q.P.rotina;Object.assign(P,q.P);P.conf=true;if(q.split)st.split=q.split;if(Array.isArray(q.plan)&&q.plan.length===7)st.plan=q.plan;if(Array.isArray(q.excl))st.excl=new Set(q.excl);if(q.swap&&typeof q.swap==="object")st.swap=q.swap;temQ=true}
   render(); pintarConta();
   await carregarRegistros(); publicarMetas();
   fetch(FUNC+"analisar",{headers:{apikey:SUPA_KEY}}).then(r=>r.json()).then(j=>{IA_SERV=!!j.ia;render()}).catch(()=>{});
@@ -2082,6 +2183,7 @@ async function entrar(user,aviso,comSenha){
   const depois=()=>{
     $$(".auth").forEach(x=>x.remove());
     if(!temQ) return onboarding();
+    if(refazer){toast("A conta das calorias mudou. Confira suas respostas.");return onboarding()}
     go("hoje"); toast(aviso||`Oi, ${EU.nome}!`);
     if(comSenha) setTimeout(oferecerFaceId,1200);
   };
@@ -2446,7 +2548,6 @@ async function localAutoFlow(){
 }
 
 /* ---------- metas que o par vê (para a competição) ---------- */
-function metaProt(){return Math.round(P.peso*(P.foco==="perder"?1.8:2))}
 async function publicarMetas(){
   if(!EU) return;
   const m={meta_kcal:Math.round(calc().meta),meta_prot:metaProt(),dias_semana:P.dias};
@@ -2634,7 +2735,8 @@ function contextoChat(){
   const tot=st.meals.reduce((a,m)=>{const t=mealTot(m);a.k+=t.k;a.p+=t.p;a.c+=t.c;a.g+=t.g;return a},{k:0,p:0,c:0,g:0});
   L.push(`Nome: ${NOMES.EU}. ${P.sexo==="F"?"Mulher":"Homem"}, ${P.idade} anos, ${P.altura} cm, ${fmt1(P.peso)} kg (IMC ${fmt1(c.imc)}).`);
   L.push(`Objetivo: ${{perder:"perder peso",ganhar:"ganhar massa",ambos:"perder gordura e ganhar massa"}[P.foco]||P.foco}; quer chegar a ${fmt1(P.desejado)} kg em ${P.meses} meses.`);
-  L.push(`Meta de calorias por dia: ${fmt(c.meta)} kcal.`);
+  L.push(`Meta de calorias por dia: ${fmt(c.meta)} kcal (Mifflin-St Jeor ${fmt(c.tmb)} × ${c.fator} + musculação ${fmt(c.treino)} = gasto ${fmt(c.gasto)}; ajuste ${fmt(c.aj)}). Use estes números; não invente outra meta.`);
+  if(P.dietaHoje) L.push(`Como come num dia normal (contou no questionário): ${P.dietaHoje.replace(/\n+/g," | ")}`);
   L.push(`Restrições: ${P.dieta.join(", ")}. Não come: ${P.naoCome||"nada informado"}. Refeições por dia: ${P.refeicoes}.`);
   L.push(`Lesões: ${P.lesoes.join(", ")}${P.lesaoTxt&&!P.lesoes.includes("Nenhuma")?" ("+P.lesaoTxt+")":""}.`);
   L.push(`Treina ${P.dias}x por semana, ${P.tempo} min por treino, nível ${P.nivel}. Atividades: caminhada, corrida e musculação.`);
