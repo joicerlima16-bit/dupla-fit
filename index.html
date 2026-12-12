@@ -551,13 +551,13 @@ body{padding:0;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
 :root{--bg:#000;--her:#FF6A5C;--her2:#FF8A5B;--amb:#FFB547;--agua:#5AB8FF;--mono:"DM Mono",ui-monospace,monospace;--mao:"Caveat","Segoe Print",cursive}
 html,body,.phone{background:#000}
 .blob{display:none}
-.ceu{position:absolute;left:0;right:0;top:0;height:calc(330px + env(safe-area-inset-top,0px));pointer-events:none;z-index:0;transition:background 1s}
-.ceu.manha{background:linear-gradient(180deg,rgba(255,106,92,0) 0%,rgba(255,106,92,.10) 38%,rgba(255,138,80,.40) 76%,rgba(255,181,71,.52) 100%)}
-.ceu.tarde{background:linear-gradient(180deg,rgba(255,138,80,0) 0%,rgba(255,138,80,.10) 40%,rgba(255,106,92,.30) 78%,rgba(255,150,90,.38) 100%)}
-.ceu.fim{background:linear-gradient(180deg,rgba(120,60,140,0) 0%,rgba(120,60,140,.16) 40%,rgba(255,106,92,.34) 80%,rgba(255,181,71,.30) 100%)}
-.ceu.noite{background:linear-gradient(180deg,rgba(20,24,40,0) 0%,rgba(20,24,40,.35) 45%,rgba(60,80,20,.30) 82%,rgba(198,244,50,.16) 100%)}
-.ceu::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:linear-gradient(180deg,rgba(255,120,80,.14),transparent)}
-.ceu.noite::after{background:linear-gradient(180deg,rgba(198,244,50,.06),transparent)}
+.ceu{--ceu:255,106,92;--ceu2:255,150,95;position:absolute;left:0;right:0;top:0;height:calc(78vh + env(safe-area-inset-top,0px));pointer-events:none;z-index:0;transition:opacity 1s;
+  /* degradê suave na cor de quem usa: forte atrás do relógio, descendo em curva até sumir no preto */
+  background:linear-gradient(180deg,rgba(var(--ceu2),.60) 0%,rgba(var(--ceu),.48) 10%,rgba(var(--ceu),.36) 21%,rgba(var(--ceu),.26) 33%,rgba(var(--ceu),.17) 46%,rgba(var(--ceu),.10) 59%,rgba(var(--ceu),.048) 73%,rgba(var(--ceu),.016) 87%,rgba(var(--ceu),0) 100%)}
+.ceu.lima{--ceu:150,200,45;--ceu2:198,244,50}
+.ceu.dupla{--ceu:255,170,60;--ceu2:255,196,90}
+/* a hora do dia só muda a força da cor: mais viva de dia, mais baixa à noite */
+.ceu.tarde{opacity:.9}.ceu.fim{opacity:.8}.ceu.noite{opacity:.62}
 .glass{background:rgba(23,23,28,.58);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.09);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px -14px rgba(0,0,0,.8);border-radius:28px}
 .nav.glass{border-radius:33px}
@@ -2363,7 +2363,8 @@ const horaDec=d=>{const x=new Date(d);return x.getHours()+x.getMinutes()/60};
 /* céu e botão + mudam com a hora */
 function pintarCeu(){
   const h=new Date().getHours(), c=h>=5&&h<11?"manha":h>=11&&h<17?"tarde":h>=17&&h<19?"fim":"noite";
-  const e=$("#ceu"); if(e) e.className="ceu "+c;
+  const cor=st.done&&par.treinou&&PAR?"dupla":(EU&&EU.cor==="lima")?"lima":"";
+  const e=$("#ceu"); if(e) e.className="ceu "+c+" "+cor;
   phone.classList.toggle("noite",c==="noite");
   const d=new Date(), dd=d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","").slice(0,3).toUpperCase();
   $("#saud").textContent=`${dd} · ${d.getDate()} ${d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","").toUpperCase()} · ${hhmm(d)}`;
