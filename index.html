@@ -785,6 +785,7 @@ html,body,.phone{background:#000}
     <!-- PERFIL -->
     <div class="screen" id="s-perfil" hidden>
       <div class="hello"><div><small>Seu perfil</small><h3>{{EU}}</h3></div><span class="av her" style="width:48px;height:48px">{{EI}}</span></div>
+      <div class="glass card" id="pesoCard"></div>
       <div class="glass card summary" id="profSum"></div>
       <button class="btn ghost" data-jump="ob">Refazer questionário</button>
       <div class="sec"><h4>Conta e dupla</h4></div>
@@ -835,7 +836,7 @@ const P_={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',flame:'<path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-2.5 1-4 2.5-5.5.3 2 1.3 3 2.5 3.5C10.5 8 11 5 12 2z"/>',
   dumbbell:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',bowl:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
   cup:'<path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
-  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',balanca:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.6-2.4"/>',
   check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   image:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   run:'<circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v4M6 12l3-4h5l2 4 3 1"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',plus:'<path d="M12 5v14M5 12h14"/>',faceid:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/>',walk:'<circle cx="12" cy="4.5" r="1.8"/><path d="M12 8v6M12 14l-2.5 7M12 14l2.5 7M8.5 12l3.5-3.5 3.5 3.5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',addsq:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',shortcut:'<path d="M8 4h8l4 4v8l-4 4H8l-4-4V8z"/><path d="M9 12h6M12 9v6"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',apple:'<path d="M16 3c0 2-1.5 3.5-3.3 3.6C12.5 4.8 14 3.2 16 3zM12.5 7.5c1 0 2-.7 3.3-.7 1.2 0 2.5.6 3.3 1.7-2.9 1.7-2.4 5.8.5 6.9-.6 1.6-1.4 3.1-2.5 4.3-.8.9-1.6 1.3-2.6 1.3s-1.5-.6-2.8-.6-1.9.6-2.8.6c-1 0-1.9-.6-2.7-1.6C4.2 17 3.5 14 4.5 11.4c.7-1.9 2.3-3.2 4-3.2 1.2 0 2.3.8 3 .8z"/>'};
@@ -1120,10 +1121,10 @@ function etiquetaFoto(r){
 async function carregarRegistros(){
   if(!USER) return;
   const desde=ymd(new Date(AGORA.getTime()-60*864e5));
-  const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",desde).neq("tipo","local").order("criado_em",{ascending:false}).limit(1500);
+  const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",desde).not("tipo","in","(local,peso)").order("criado_em",{ascending:false}).limit(1500);
   if(error){toast("Não consegui carregar seus registros. Confira a internet.");return}
   REG.meus=data.filter(r=>r.dono===USER.id); REG.par=data.filter(r=>r.dono!==USER.id);
-  derivar(); render(); carregarAparelhos();
+  derivar(); render(); carregarAparelhos(); carregarPeso();
 }
 async function salvarReg(tipo,dados,id){
   const q=id?sb.from("registros").update({dados}).eq("id",id).select().single()
@@ -1148,7 +1149,7 @@ async function carregarMes(y,m){
   const ini=ymd(new Date(y,m,1)), fim=ymd(new Date(y,m+1,0)), k=y+"-"+m;
   if(!USER||ini>=REG_DESDE||CAL.carregados.has(k)) return;
   CAL.carregados.add(k);
-  const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",ini).lte("dia",fim).not("tipo","in","(aparelho,local)").order("criado_em",{ascending:false}).limit(1500);
+  const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",ini).lte("dia",fim).not("tipo","in","(aparelho,local,peso)").order("criado_em",{ascending:false}).limit(1500);
   if(error){CAL.carregados.delete(k);toast("Não consegui carregar esse mês. Confira a internet.");return}
   CAL.extra.push(...data); desenharCal();
 }
@@ -1176,6 +1177,73 @@ function desenharCal(){
   box.innerHTML=`<div class="topo"><button data-calm="-1" aria-label="Mês anterior" ${prim<=lim?"disabled":""}>${I.chevL}</button><b>${esc(nome)}</b><button data-calm="1" aria-label="Próximo mês" ${ehAtual?"disabled":""}>${I.chevR}</button></div>
     <div class="sem">${["S","T","Q","Q","S","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="grade">${cel}</div>
     <div class="leg"><span><i style="background:var(--her)"></i>{{EU}} treinou</span><span><i style="background:var(--him)"></i>{{PAR}} treinou</span></div>`;
+}
+/* ---------- peso da semana: só quem anotou vê (registro com compartilhado=false) ---------- */
+const PESO={lista:[]};
+const diaCurto=d=>new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"numeric",month:"long"});
+async function pesoDoQuestionario(){
+  const ult=PESO.lista[PESO.lista.length-1]; if(!USER||!ult||+ult.dados.kg===P.peso) return;
+  const hoje=PESO.lista.find(r=>r.dia===HOJE);
+  const {data}=await (hoje?sb.from("registros").update({dados:{kg:P.peso}}).eq("id",hoje.id).select("id,dia,dados,criado_em").single()
+    :sb.from("registros").insert({tipo:"peso",dados:{kg:P.peso},dia:HOJE,compartilhado:false}).select("id,dia,dados,criado_em").single());
+  if(data) PESO.lista=PESO.lista.filter(r=>r.dia!==data.dia).concat(data).sort((a,b)=>a.dia.localeCompare(b.dia));
+}
+async function carregarPeso(){
+  if(!USER) return;
+  const {data,error}=await sb.from("registros").select("id,dia,dados,criado_em").eq("tipo","peso").eq("dono",USER.id).order("dia",{ascending:false}).limit(104);
+  if(error) return;
+  PESO.lista=data.filter(r=>+r.dados.kg>0).sort((a,b)=>a.dia.localeCompare(b.dia));
+  /* o peso anotado mais recente vale para a meta de calorias */
+  const ult=PESO.lista[PESO.lista.length-1];
+  if(ult&&+ult.dados.kg!==P.peso){P.peso=+ult.dados.kg;render();publicarMetas()} else pintarPeso();
+}
+function pesoGrafico(L){
+  if(L.length<2) return `<div class="small muted" style="margin:10px 0 2px">${L.length?"Anote de novo na semana que vem para ver a linha do gráfico.":"Anote seu peso uma vez por semana para ver a linha descendo até a meta."}</div>`;
+  const pts=L.slice(-8), W=300, H=96, kgs=[...pts.map(r=>+r.dados.kg),P.desejado], lo=Math.min(...kgs)-.4, hi=Math.max(...kgs)+.4;
+  const x=i=>14+i*(W-28)/(pts.length-1), y=v=>12+(hi-v)/(hi-lo)*(H-24);
+  const fx=v=>fmt1(v), dt=d=>d.slice(8,10)+"/"+d.slice(5,7);
+  return `<svg viewBox="0 0 ${W} ${H+14}" style="width:100%;margin-top:10px" role="img" aria-label="Peso das últimas semanas">
+    <line x1="0" x2="${W}" y1="${y(P.desejado)}" y2="${y(P.desejado)}" stroke="var(--him)" stroke-dasharray="4 5" stroke-width="1.5"/>
+    <text x="${W-2}" y="${y(P.desejado)-5}" text-anchor="end" fill="var(--him)" font-size="10" font-family="DM Mono">meta ${fx(P.desejado)}</text>
+    <polyline fill="none" stroke="var(--her)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((r,i)=>x(i)+","+y(+r.dados.kg)).join(" ")}"/>
+    ${pts.map((r,i)=>`<circle cx="${x(i)}" cy="${y(+r.dados.kg)}" r="4.5" fill="var(--her)"/><text x="${x(i)}" y="${y(+r.dados.kg)-9}" text-anchor="middle" fill="#ccc" font-size="10" font-family="DM Mono">${fx(+r.dados.kg)}</text><text x="${x(i)}" y="${H+12}" text-anchor="middle" fill="#888" font-size="9" font-family="DM Mono">${dt(r.dia)}</text>`).join("")}
+  </svg>`;
+}
+function pintarPeso(){
+  const box=$("#pesoCard"); if(!box||!USER) return;
+  const L=PESO.lista, ult=L[L.length-1], atual=ult?+ult.dados.kg:P.peso;
+  const dif=L.length>1?atual-(+L[0].dados.kg):0, falta=atual-P.desejado;
+  let ritmo="";
+  if(L.length>1){const sem=(new Date(ult.dia)-new Date(L[0].dia))/(7*864e5), porSem=sem>=2?dif/sem:0;
+    if(Math.abs(falta)<.3) ritmo="Você chegou na meta!";
+    else if(porSem&&Math.sign(porSem)===-Math.sign(falta)){const m=Math.max(1,Math.round(Math.abs(falta/porSem)/4.35));ritmo=`No ritmo de agora, você chega em ${fmt1(P.desejado)} kg em cerca de ${m} ${m>1?"meses":"mês"}.`}}
+  box.innerHTML=`<div class="row between"><div><div class="k">seu peso · só você vê</div><div style="margin-top:4px"><b class="num" style="font-size:2rem">${fmt1(atual)}</b> <span class="muted small">kg → meta ${fmt1(P.desejado)} kg</span></div></div>
+    ${L.length>1&&Math.abs(dif)>=.1?`<span class="pill ${Math.sign(dif)===Math.sign(P.desejado-(+L[0].dados.kg))?"ok":""}">${dif<0?"−":"+"}${fmt1(Math.abs(dif))} kg</span>`:""}</div>
+    ${pesoGrafico(L)}
+    <div class="small muted" style="margin-top:6px">${ritmo?ritmo+" ":""}${ult?`Última vez em ${diaCurto(ult.dia)}. A meta de calorias usa esse peso.`:"Até você anotar, o app usa o peso do questionário."}</div>
+    <button class="btn" data-act="peso" style="margin-top:12px">Anotar peso de hoje</button>`;
+}
+function pesoFlow(){
+  const L=PESO.lista, ult=L[L.length-1], hoje=L.find(r=>r.dia===HOJE), ant=L.filter(r=>r.dia!==HOJE).pop();
+  const d=sheet(`<h4>Anotar peso</h4><div class="small muted">Melhor de manhã, em jejum, na mesma balança. Uma vez por semana já basta.</div>
+    <label class="field" style="margin-top:12px">Peso de hoje (kg)<input id="pkIn" type="text" inputmode="decimal" placeholder="${fmt1(ult?+ult.dados.kg:P.peso)}" value="${hoje?fmt1(+hoje.dados.kg):""}"></label>
+    <div class="glass card small" style="margin-top:4px">${ant?`Última vez (${diaCurto(ant.dia)}): <b>${fmt1(+ant.dados.kg)} kg</b>. `:""}Só você vê o seu peso; {{PAR}} não vê.</div>
+    <div class="err" id="pkErr" hidden></div>
+    <button class="btn" id="pkSave">Salvar</button><button class="btn ghost" data-close>Cancelar</button>`);
+  const inp=d.querySelector("#pkIn"); setTimeout(()=>inp.focus(),300);
+  d.querySelector("#pkSave").onclick=()=>ocupado(d.querySelector("#pkSave"),async()=>{
+    const kg=Math.round(parseFloat(inp.value.replace(",","."))*10)/10;
+    if(!(kg>=30&&kg<=300)){mostraErro(d,"#pkErr","Digite o peso em quilos, por exemplo 67,5.");return}
+    const q=hoje?sb.from("registros").update({dados:{kg}}).eq("id",hoje.id).select("id,dia,dados,criado_em").single()
+                :sb.from("registros").insert({tipo:"peso",dados:{kg},dia:HOJE,compartilhado:false}).select("id,dia,dados,criado_em").single();
+    const {data,error}=await q;
+    if(error){mostraErro(d,"#pkErr","Não salvou. Confira a internet e tente de novo.");return}
+    PESO.lista=PESO.lista.filter(r=>r.id!==data.id&&r.dia!==data.dia).concat(data).sort((a,b)=>a.dia.localeCompare(b.dia));
+    const antes=Math.round(calc().meta); P.peso=kg; await salvarQuestionario(); publicarMetas();
+    d.remove(); render(); pintarPeso();
+    const depois=Math.round(calc().meta);
+    toast(depois!==antes?`Peso salvo. Meta nova: ${fmt(depois)} kcal por dia`:"Peso salvo");
+  });
 }
 /* o mês inteiro abre numa folha, a partir do "ver o mês" da semana */
 function calFlow(){CAL.y=AGORA.getFullYear();CAL.m=AGORA.getMonth();sheet(`<h4>Treinos do mês</h4><div class="small muted" style="margin-bottom:10px">Toque num dia para ver o resumo de vocês dois.</div><div class="glass card cal" id="cal" style="margin:0"></div><button class="btn ghost" data-close style="margin-top:12px">Fechar</button>`);desenharCal()}
@@ -1406,6 +1474,7 @@ function render(){
     ["Foco",{perder:"Perder gordura",ganhar:"Ganhar massa",ambos:"Os dois"}[P.foco]],["Meta diária",fmt(C.meta)+" kcal"],["Alimentação",P.dieta.join(", ")],
     ["Lesões",P.lesoes.join(", ")+(P.lesaoTxt&&!P.lesoes.includes("Nenhuma")?" ("+P.lesaoTxt+")":"")],["Treino",`${P.dias}× por semana, ${P.tempo} min`],["Fora da academia",(ROTINA[P.rotina]||ROTINA.sentado)[1]]].map(([a,b])=>`<div class="kv"><span>${a}</span><b style="text-align:right;max-width:60%">${esc(b)}</b></div>`).join("")+`<button class="linkbtn" data-conta style="margin-top:10px">Ver a conta da meta e as fontes</button>`;
   const vc=$("#profSum [data-conta]"); if(vc) vc.onclick=verConta;
+  pintarPeso();
 }
 let telaAntes="hoje";
 function go(n){talvezSalvarPlano();if(n!=="chat"){phone.classList.remove("teclado");telaAntes=n}phone.classList.toggle("emchat",n==="chat");$$(".screen").forEach(s=>s.hidden=s.id!=="s-"+n);$$(".nav button[data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===n));$("#s-"+n).scrollTop=0;if(n==="chat")chatAbrir()}
@@ -2176,7 +2245,7 @@ async function salvarQuestionario(){
   const {error}=await sb.from("dados_privados").upsert({id:USER.id,questionario:{P,split:st.split,plan:st.split==="custom"?st.plan:null,excl:[...st.excl],swap:st.swap},atualizado_em:new Date().toISOString()});
   if(error) toast("Não consegui salvar o questionário. Confira a internet.");
 }
-{const original=onboarding; onboarding=function(next){original(async()=>{await salvarQuestionario(); if(next) next(); else {go("hoje");toast(`Meta definida: ${fmt(calc().meta)} kcal por dia`)}})}}
+{const original=onboarding; onboarding=function(next){original(async()=>{await salvarQuestionario(); await pesoDoQuestionario(); if(next) next(); else {go("hoje");toast(`Meta definida: ${fmt(calc().meta)} kcal por dia`)}})}}
 
 async function pairFlow(next){
   const a=authScreen(`<h2>Forme sua dupla</h2><p class="lead">Mande seu código para o seu par. Quando a pessoa criar a conta e digitar o código, vocês ficam conectados. O código vale por 24 horas e só funciona uma vez.</p>
@@ -2679,15 +2748,16 @@ document.addEventListener("click",e=>{
   if(t.dataset.act==="texto"){textFlow();return}
   if(t.dataset.act==="plus"){const d=sheet(`<h4>Registrar</h4><div class="small muted" style="margin-bottom:12px">O que você quer adicionar?</div>
       <div class="addways seis"><button class="glass" data-k="foto"><span class="ic p">${I.camera}</span>Foto da refeição</button><button class="glass" data-k="audio"><span class="ic m">${I.mic}</span>Áudio da refeição</button><button class="glass" data-k="texto"><span class="ic t">${I.pen}</span>Escrever refeição</button>
-      <button class="glass" data-k="agua"><span class="ic m">${I.drop}</span>Copo de água</button><button class="glass" data-k="treino"><span class="ic p">${I.dumbbell}</span>Treino de hoje</button><button class="glass" data-k="corrida"><span class="ic t">${I.run}</span>Corrida ou caminhada</button></div>
+      <button class="glass" data-k="agua"><span class="ic m">${I.drop}</span>Copo de água</button><button class="glass" data-k="treino"><span class="ic p">${I.dumbbell}</span>Treino de hoje</button><button class="glass" data-k="corrida"><span class="ic t">${I.run}</span>Corrida ou caminhada</button><button class="glass" data-k="peso"><span class="ic p">${I.balanca}</span>Peso</button></div>
       <button class="btn ghost" data-close>Fechar</button>`);
     d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;d.remove();if(k==="foto"){go("comer");photoPicker()}else if(k==="audio"){go("comer");audioFlow()}else if(k==="texto"){go("comer");textFlow()}
-      else if(k==="agua"){mudarAgua(1)}else if(k==="corrida"){st.tab="run";render();go("treinar")}else go("treinar")});return}
+      else if(k==="agua"){mudarAgua(1)}else if(k==="peso"){pesoFlow()}else if(k==="corrida"){st.tab="run";render();go("treinar")}else go("treinar")});return}
   if(t.dataset.agua){mudarAgua(+t.dataset.agua);return}
   if(t.dataset.act==="aguaWidget"){aguaWidgetFlow();return}
   if(t.dataset.act==="aguaVer"){aguaFlow();return}
   if(t.dataset.act==="local"){localFlow();return}
   if(t.dataset.act==="mes"){calFlow();return}
+  if(t.dataset.act==="peso"){pesoFlow();return}
   if(t.dataset.calm){mudarMes(+t.dataset.calm);return}
   if(t.dataset.dia){diaFlow(t.dataset.dia);return}
   if(t.dataset.split){st.split=t.dataset.split;if(st.split!=="custom")st.plan=null;render();if(st.split==="custom")toast("Toque em um dia para escolher os músculos");return}
