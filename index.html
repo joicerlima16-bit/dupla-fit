@@ -595,6 +595,8 @@ html,body,.phone{background:#000}
 .placar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px 16px}
 .placar .n{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:1.9rem;line-height:1}
 .placar .meio{text-align:center;min-width:0}
+.placar .juntos{color:var(--amb);margin-top:5px}
+.vermes{text-align:right;margin:-6px 4px 10px}.vermes button{color:var(--him);font-weight:700;font-size:.8rem;padding:4px 2px}
 .placar .frase{font-family:var(--mao);font-weight:700;font-size:1.3rem;line-height:1.05;display:inline-block;transform:rotate(-3deg);margin-top:3px}
 /* linha do dia */
 .diaL h4{font-family:var(--display);font-stretch:125%;font-size:1rem;margin:0}
@@ -670,10 +672,11 @@ html,body,.phone{background:#000}
     <!-- HOJE -->
     <div class="screen" id="s-hoje">
       <div class="hello">
-        <div><small id="saud">Olá,</small><h3>{{EU}} e {{PAR}}</h3><div class="locs" id="locs"></div></div>
+        <div><small id="saud">Olá,</small><h3>{{EU}} e {{PAR}}</h3></div>
         <button class="pair" data-go="perfil" aria-label="Perfil"><span class="av her">{{EI}}</span><span class="heart"><i data-i="heart"></i></span><span class="av him">{{PI}}</span></button>
       </div>
       <div class="days" id="days"></div>
+      <div class="vermes"><button data-act="mes">ver o mês ›</button></div>
       <button class="glass card placar" id="placar" data-go="dupla" aria-label="Ver o placar da semana na Dupla" style="width:100%;text-align:left"></button>
       <div class="glass card diaL" id="diaL"></div>
 
@@ -692,35 +695,11 @@ html,body,.phone{background:#000}
             <div><span class="dot" style="background:var(--him)"></span><b class="num" style="font-size:1.15rem" id="stD">0</b></div></div></div>
           <button class="pill ok" data-act="health" id="healthPill">anotar</button>
         </div>
-        <div class="bars" id="stepBars"></div>
-        <div class="bars-l"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div>
         <div class="small muted" style="margin-top:8px" id="stepsTxt">Meta de cada um: 10.000 passos.</div>
         <div class="small" style="color:var(--him);font-weight:700;margin-top:6px">Ver detalhes ›</div>
         <div class="act" id="actRow" hidden></div>
       </div>
 
-      <div class="grid2">
-        <button class="glass card streakcard" data-act="streakLog" aria-label="Registrar treino" style="flex-direction:column;align-items:flex-start;gap:8px;text-align:left;width:100%">
-          <div class="row between" style="width:100%"><div class="flame"><i data-i="flame"></i></div><span class="pill him" id="streakCta">+ treino</span></div>
-          <div><b class="num" style="font-size:1.6rem" id="streak">0</b> <span class="muted small">dias juntos</span></div>
-          <div class="small muted" id="streakTxt"></div>
-        </button>
-        <div class="glass card" style="display:flex;flex-direction:column;gap:6px">
-          <div class="small muted">Peso · meta</div>
-          <div><b class="num" style="font-size:1.4rem" id="wNow">–</b> <span class="muted small">→ <span id="wGoal">–</span> kg</span></div>
-          <div class="small muted" id="wPace">−0,5 kg por semana</div>
-        </div>
-      </div>
-
-      <div class="sec"><h4>Meta da semana em dupla</h4><button data-go="dupla">ver</button></div>
-      <div class="glass card">
-        <div class="row between"><b id="gTn">Treinos juntos</b><span class="num small" id="gT">0</span></div>
-        <div class="goalbar"><i class="a" id="gTa" style="width:0"></i><i class="b" id="gTb" style="width:0"></i></div>
-        <div class="small muted" style="margin-top:6px">{{EU}} <span id="gTj">0</span> · {{PAR}} <span id="gTp">0</span></div>
-      </div>
-
-      <div class="sec"><h4>Treinos do mês</h4><span class="small muted">toque num dia</span></div>
-      <div class="glass card cal" id="cal"></div>
     </div>
 
     <!-- COMER -->
@@ -1108,7 +1087,7 @@ function derivar(){
   st.semanaEu=SEMANA_YMD.filter(d=>dm.has(d)).length; st.semanaPar=SEMANA_YMD.filter(d=>dp.has(d)).length;
   let k=0, d=new Date(AGORA); if(!(dm.has(HOJE)&&dp.has(HOJE))) d.setDate(d.getDate()-1);
   while(dm.has(ymd(d))&&dp.has(ymd(d))){k++;d.setDate(d.getDate()-1)}
-  st.streak=k;
+  st.streak=k; st.juntosSemana=SEMANA_YMD.filter(d=>dm.has(d)&&dp.has(d)).length;
   st.passosSemana={eu:SEMANA_YMD.map(x=>{const r=M.find(y=>y.tipo==="passos"&&y.dia===x);return r?+r.dados.passos||0:0}),par:SEMANA_YMD.map(x=>{const r=Pr.find(y=>y.tipo==="passos"&&y.dia===x);return r?+r.dados.passos||0:0})};
   par.refeicoes=Pr.filter(r=>r.tipo==="refeicao"&&hj(r)).slice().reverse().map(r=>r.dados);
   par.kcal=par.refeicoes.reduce((a,m)=>a+mealTot(m).k,0);
@@ -1144,7 +1123,7 @@ async function carregarRegistros(){
   const {data,error}=await sb.from("registros").select("id,dono,tipo,dia,dados,criado_em").gte("dia",desde).neq("tipo","local").order("criado_em",{ascending:false}).limit(1500);
   if(error){toast("Não consegui carregar seus registros. Confira a internet.");return}
   REG.meus=data.filter(r=>r.dono===USER.id); REG.par=data.filter(r=>r.dono!==USER.id);
-  derivar(); render(); carregarAparelhos(); carregarLocal();
+  derivar(); render(); carregarAparelhos();
 }
 async function salvarReg(tipo,dados,id){
   const q=id?sb.from("registros").update({dados}).eq("id",id).select().single()
@@ -1198,6 +1177,8 @@ function desenharCal(){
     <div class="sem">${["S","T","Q","Q","S","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="grade">${cel}</div>
     <div class="leg"><span><i style="background:var(--her)"></i>{{EU}} treinou</span><span><i style="background:var(--him)"></i>{{PAR}} treinou</span></div>`;
 }
+/* o mês inteiro abre numa folha, a partir do "ver o mês" da semana */
+function calFlow(){CAL.y=AGORA.getFullYear();CAL.m=AGORA.getMonth();sheet(`<h4>Treinos do mês</h4><div class="small muted" style="margin-bottom:10px">Toque num dia para ver o resumo de vocês dois.</div><div class="glass card cal" id="cal" style="margin:0"></div><button class="btn ghost" data-close style="margin-top:12px">Fechar</button>`);desenharCal()}
 /* resumo de um dia (hoje ou anterior) dos dois */
 function diaFlow(dia){
   const regs=todosReg().filter(r=>r.dia===dia), eu=USER&&USER.id;
@@ -1351,6 +1332,10 @@ const stars=e=>`<span class="stars">${"●".repeat(e)}<s>${"●".repeat(3-e)}</s
 function dur(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")}
 function pace(sec,km){if(!km)return "–";const p=sec/km;return Math.floor(p/60)+"'"+String(Math.round(p%60)).padStart(2,"0")+'"'}
 function mealTot(m){const it=m.items||[];return {k:it.reduce((a,i)=>a+(+i.kcal||0),0),p:it.reduce((a,i)=>a+(+i.proteina||0),0),c:it.reduce((a,i)=>a+(+i.carbo||0),0),g:it.reduce((a,i)=>a+(+i.gordura||0),0)}}
+/* meta de calorias do par: a que ele publicou no perfil; 2.000 só enquanto ele não abriu o app atualizado */
+const metaPar=()=>(PAR&&+PAR.meta_kcal)||2000;
+/* "comeu" acende entre 70% e 110% da meta (passar muito da meta não conta) */
+const naMeta=(k,m)=>k>=m*.7&&k<=m*1.1;
 function render(){
   const C=calc(), eat=st.meals.reduce((a,m)=>a+mealTot(m).k,0);
   $("#days").innerHTML=DAYS.map((d,i)=>{const dia=SEMANA_YMD[i];return dia>HOJE?`<div>${d}<b>${SEMANA[i].getDate()}</b><span class="pl"><i></i>${PAR?"<i></i>":""}</span></div>`:`<button class="${i===TODAY?'on':''}" data-dia="${dia}" aria-label="Ver ${d} ${SEMANA[i].getDate()}">${d}<b>${SEMANA[i].getDate()}</b><span class="pl"><i class="${st.treinoDias&&st.treinoDias.eu.has(dia)?"e":""}"></i>${PAR?`<i class="${st.treinoDias&&st.treinoDias.par.has(dia)?"p":""}"></i>`:""}</span></button>`}).join("");
@@ -1359,15 +1344,14 @@ function render(){
   pintarCeu();
   $("#hojeTxt").textContent=AGORA.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"}).replace(/^./,c=>c.toUpperCase());
   $("#iaPill").textContent=sampleFn||IA_SERV?"IA + TACO":"Tabela TACO";
-  const pj=Math.min(1,eat/C.meta)*0.4+(st.done?0.35:0)+Math.min(1,st.stepsJ/10000)*0.25, pl=Math.min(1,par.kcal/2000)*0.4+(par.treinou?0.35:0)+Math.min(1,par.passos/10000)*0.25;
+  const pj=Math.min(1,eat/C.meta)*0.4+(st.done?0.35:0)+Math.min(1,st.stepsJ/10000)*0.25, pl=Math.min(1,par.kcal/metaPar())*0.4+(par.treinou?0.35:0)+Math.min(1,par.passos/10000)*0.25;
   $("#ringSvg").innerHTML=arc(75,60,pj,corVar("--her"),13)+arc(75,41,pl,corVar("--him"),13)+
     `<text x="75" y="83" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="26" fill="#F4F4F6">${Math.round((pj+pl)/2*100)}%</text>`;
   /* metas do dia em ícones: acendem quando a meta é batida (detalhes ao tocar no quadro) */
-  const metas=(m,cor)=>`<div class="metas">${[["bowl","comeu",m[0]],["dumbbell","treinou",m[1]],["walk","10 mil passos",m[2]],["drop","2 L de água",m[3]]].map(([k,t,on])=>`<span class="${on?"on":""}" style="--c:${cor}" title="${t}" aria-label="${t}: ${on?"feito":"falta"}">${I[k]}</span>`).join("")}</div>`;
-  $("#legend").innerHTML=`<div class="who"><div><span class="dot" style="background:var(--her)"></span><b>{{EU}}</b><em>${Math.round(pj*100)}%</em></div>${metas([eat>=C.meta*.7,st.done,st.stepsJ>=10000,st.water>=AGUA_META],"var(--her)")}</div>
-    <div class="who"><div><span class="dot" style="background:var(--him)"></span><b>{{PAR}}</b><em>${Math.round(pl*100)}%</em></div>${metas([par.kcal>=2000*.7,par.treinou,par.passos>=10000,par.agua>=AGUA_META],"var(--him)")}</div>`;
+  const metas=(m,cor)=>`<div class="metas">${[["bowl","comeu na meta",m[0]],["dumbbell","treinou",m[1]],["walk","10 mil passos",m[2]],["drop","2 L de água",m[3]]].map(([k,t,on])=>`<span class="${on?"on":""}" style="--c:${cor}" title="${t}" aria-label="${t}: ${on?"feito":"falta"}">${I[k]}</span>`).join("")}</div>`;
+  $("#legend").innerHTML=`<div class="who"><div><span class="dot" style="background:var(--her)"></span><b>{{EU}}</b><em>${Math.round(pj*100)}%</em></div>${metas([naMeta(eat,C.meta),st.done,st.stepsJ>=10000,st.water>=AGUA_META],"var(--her)")}</div>
+    <div class="who"><div><span class="dot" style="background:var(--him)"></span><b>{{PAR}}</b><em>${Math.round(pl*100)}%</em></div>${metas([naMeta(par.kcal,metaPar()),par.treinou,par.passos>=10000,par.agua>=AGUA_META],"var(--him)")}</div>`;
   const sj=st.passosSemana?st.passosSemana.eu:[0,0,0,0,0,0,0], sl=st.passosSemana?st.passosSemana.par:[0,0,0,0,0,0,0]; const mx=Math.max(10000,...sj,...sl)*1.1;
-  $("#stepBars").innerHTML=sj.map((v,i)=>`<div class="d ${i===TODAY?'today':''}"><i class="a" style="height:${v/mx*100}%;color:var(--her)"></i><i class="b" style="height:${sl[i]/mx*100}%;color:var(--him)"></i></div>`).join("");
   const actD=par.ativo;
   $("#actRow").innerHTML=`<div><div class="lab">${I.flame}Movimento · {{EU}}</div><div class="v">${fmt(st.activeJ)} <span class="small muted">/ 450 kcal</span></div><div class="mini"><i style="width:${Math.min(100,st.activeJ/450*100)}%;background:var(--her)"></i></div></div>
     <div><div class="lab">${I.flame}Movimento · {{PAR}}</div><div class="v">${fmt(actD)} <span class="small muted">/ 500 kcal</span></div><div class="mini"><i style="width:${Math.min(100,actD/500*100)}%;background:var(--him)"></i></div></div>`;
@@ -1381,13 +1365,9 @@ function render(){
   $("#kmJ").textContent=fmt1(km("her")); $("#kmD").textContent=fmt1(km("him"));
   $("#kmBarJ").style.width=Math.min(100,km("her")/30*100)+"%"; $("#kmBarD").style.width=Math.min(100,km("him")/30*100)+"%";
   $("#runList").innerHTML=st.runs.length?st.runs.map(r=>`<div class="glass run"><span class="ic ${r.who}">${r.kind==="caminhada"?I.walk:I.run}</span><div><b>${r.kind==="caminhada"?"Caminhada":"Corrida"} · ${fmt1(r.dist)} km · ${dur(r.secs)}</b><small>${r.who==="her"?"{{EU}}":"{{PAR}}"} · ${pace(r.secs,r.dist)} /km · ${esc(r.src)}</small><small>${esc(r.t)}</small></div><div class="kc"><b>${fmt(r.kcal)}</b>kcal</div></div>`).join(""):`<p class="muted small">Nenhuma corrida ou caminhada nesta semana.</p>`;
-  $("#streak").textContent=st.streak;
-  $("#streakTxt").textContent=st.done&&par.treinou?"Vocês dois treinaram hoje!":st.done?"Você já treinou. Falta {{PAR}}.":`Toque para registrar seu treino${par.treinou?" e virar "+(st.streak+1):""}.`;$("#streakCta").textContent=st.done?"feito":"+ treino";
-  const tj=st.semanaEu||0, tp=st.semanaPar||0, meta=Math.max(2,P.dias*2);
-  [["#gT","#gTa","#gTb","#gTn"],["#gT2","#gTa2","#gTb2","#gTn2"]].forEach(([a,b,c,n])=>{$(a).textContent=`${tj+tp}/${meta}`;$(b).style.width=Math.min(100,tj/meta*100)+"%";$(c).style.width=Math.min(100,tp/meta*100)+"%";$(n).textContent=`${meta} treinos juntos`});
-  $("#gTj").textContent=tj; $("#gTp").textContent=tp; $("#vsJ").textContent=tj; $("#vsD").textContent=tp;
-  $("#wNow").textContent=fmt1(P.peso); $("#wGoal").textContent=fmt1(P.desejado);
-  $("#wPace").textContent=(C.pace<0?"−":"+")+fmt1(Math.abs(C.pace))+" kg por semana";
+  const tj=st.semanaEu||0, tp=st.semanaPar||0, meta=Math.max(2,P.dias+(PAR?(PAR.dias_semana||P.dias):0));
+  [["#gT2","#gTa2","#gTb2","#gTn2"]].forEach(([a,b,c,n])=>{$(a).textContent=`${tj+tp}/${meta}`;$(b).style.width=Math.min(100,tj/meta*100)+"%";$(c).style.width=Math.min(100,tp/meta*100)+"%";$(n).textContent=`${meta} treinos juntos`});
+  $("#vsJ").textContent=tj; $("#vsD").textContent=tp;
   // comer
   $("#kGoal").textContent=fmt(C.meta); $("#kLeft").textContent=fmt(Math.max(0,C.meta-eat));
   $("#kcalRing").innerHTML=arc(55,42,eat/C.meta,corVar("--her"),11)+`<text x="55" y="60" text-anchor="middle" font-family="Archivo" style="font-stretch:125%" font-weight="700" font-size="16" fill="#F4F4F6">${fmt(eat)}</text>`;
@@ -1840,7 +1820,7 @@ function proofFlow(label){
     const img=withPhoto?await miniatura(arq):null;
     const ok=await salvarReg("treino",{label:label||"o treino de "+blockName(st.plan[TODAY]).toLowerCase(),cap,img});
     if(!ok) return; d.remove();
-    if(withPhoto){go("dupla");toast("Foto publicada. {{PAR}} vai ver!")}else toast(st.streak>1?`Treino salvo! ${st.streak} dias juntos`:"Treino salvo!");
+    if(withPhoto){go("dupla");toast("Foto publicada. {{PAR}} vai ver!")}else toast(st.juntosSemana>1?`Treino salvo! ${st.juntosSemana} dias juntos nesta semana`:"Treino salvo!");
   };
   d.querySelector("#proofPost").onclick=()=>{if(!arq){toast("Escolha uma foto primeiro");return}ocupado(d.querySelector("#proofPost"),()=>finish(true))};
   d.querySelector("#proofSkip").onclick=()=>ocupado(d.querySelector("#proofSkip"),()=>finish(false));
@@ -1858,7 +1838,7 @@ function logWorkout(){
 
 function stepsDetail(){
   const sj=st.passosSemana?st.passosSemana.eu:[0,0,0,0,0,0,0], sl=st.passosSemana?st.passosSemana.par:[0,0,0,0,0,0,0], mx=Math.max(10000,...sj,...sl)*1.1;
-  const d=sheet(`<h4>Passos e movimento</h4><div class="small muted">Copie do app Saúde ou do relógio. Em breve, um atalho vai mandar isso sozinho.</div>
+  const d=sheet(`<h4>Passos e movimento</h4><div class="small muted">Chegam sozinhos pelo atalho do app Saúde (Perfil › Atalho do app Saúde), ou digite à mão.</div>
     <div class="glass card" style="margin-top:12px"><div class="row between"><b>Passos hoje</b><span class="small muted">meta 10.000</span></div>
       <div class="row" style="gap:18px;margin-top:4px"><div><span class="dot" style="background:var(--her)"></span><b class="num">${fmt(st.stepsJ)}</b></div><div><span class="dot" style="background:var(--him)"></span><b class="num">${fmt(par.passos)}</b></div></div>
       <div class="bars">${sj.map((v,i)=>`<div class="d ${i===TODAY?'today':''}"><i class="a" style="height:${v/mx*100}%"></i><i class="b" style="height:${sl[i]/mx*100}%"></i></div>`).join("")}</div>
@@ -2589,7 +2569,7 @@ function pintarPlacar(){
   const ambos=st.done&&par.treinou;
   const f=ambos?doDia(FRASES.fechado):eu.pts<pa.pts?doDia(FRASES.atras):eu.pts>pa.pts?doDia(FRASES.frente):doDia(FRASES.empate);
   box.innerHTML=`<div><div class="k">semana · {{EU}}</div><span class="n" style="color:var(--her)">${eu.pts}</span></div>
-    <div class="meio"><div class="k">pontos</div><span class="frase" style="color:${ambos?"var(--amb)":eu.pts<pa.pts?"var(--him)":"var(--her)"}">${esc(f)}</span></div>
+    <div class="meio"><div class="k">pontos</div><span class="frase" style="color:${ambos?"var(--amb)":eu.pts<pa.pts?"var(--him)":"var(--her)"}">${esc(f)}</span>${st.juntosSemana?`<div class="k juntos">${st.juntosSemana} ${st.juntosSemana>1?"dias juntos":"dia juntos"} na semana</div>`:""}</div>
     <div style="text-align:right"><div class="k">{{PAR}}</div><span class="n" style="color:var(--him)">${pa.pts}</span></div>`;
 }
 
@@ -2707,6 +2687,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.act==="aguaWidget"){aguaWidgetFlow();return}
   if(t.dataset.act==="aguaVer"){aguaFlow();return}
   if(t.dataset.act==="local"){localFlow();return}
+  if(t.dataset.act==="mes"){calFlow();return}
   if(t.dataset.calm){mudarMes(+t.dataset.calm);return}
   if(t.dataset.dia){diaFlow(t.dataset.dia);return}
   if(t.dataset.split){st.split=t.dataset.split;if(st.split!=="custom")st.plan=null;render();if(st.split==="custom")toast("Toque em um dia para escolher os músculos");return}
